@@ -266,7 +266,7 @@ let NB = null;
 const NB_TAGS = ["Allergie", "Celiaco", "Seggiolone", "Compleanno", "Anniversario"];
 function openNew() {
  let d = S.ui.day >= TODAY ? S.ui.day : TODAY; while (isMon(d)) d = iso(addDays(new Date(d + "T12:00"), 1));
- NB = { date: d, people: "", time: "", name: "", phone: "", where: "", tags: [], step: 0, max: 0 };
+ NB = { date: d, people: "", time: "", name: "", phone: "", where: "", whereTxt: "", tags: [], note: "", step: 0, max: 0 };
  drawNew(); openPanel("#sheet"); document.body.classList.add("sheet-open");
 }
 function drawNew() {
@@ -282,17 +282,23 @@ function drawNew() {
   () => `<div class="sh-who"><div><p class="sh-q">Nome e telefono</p><input class="sh-in" id="nb-name" placeholder="Cognome" autocomplete="off" value="${esc(n.name)}"><div class="sh-ph ${n.phone ? "has" : ""}" id="nb-ph">${esc(n.phone) || "Telefono"}</div>
      <div class="sh-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "+", 0, "del"].map(k => `<button data-key="${k}" aria-label="${k === "del" ? "Cancella" : k}">${k === "del" ? '<i class="ph ph-backspace"></i>' : k}</button>`).join("")}</div></div>
     <div><p class="sh-q">Dove e note<small>facoltativo</small></p>
-     <div class="sh-chips">${[["", "Indifferente"], ["sala", "Sala"], ["veranda", "Veranda"]].map(([k, l]) => `<button data-nw="${k}" aria-pressed="${n.where === k}">${l}</button>`).join("")}</div>
-     <div class="sh-chips">${NB_TAGS.map(t => `<button data-tag="${t}" aria-pressed="${n.tags.includes(t)}">${t}</button>`).join("")}</div>
+     <div class="sh-chips">${[["", "Indifferente"], ["sala", "Sala"], ["veranda", "Veranda"]].map(([k, l]) => `<button data-nw="${k}" aria-pressed="${!n.whereTxt && n.where === k}">${l}</button>`).join("")}<input class="sh-mini" id="nb-where" placeholder="Altro: es. tavolo 12" value="${esc(n.whereTxt)}" autocomplete="off"></div>
+     <div class="sh-chips">${NB_TAGS.map(t => `<button data-tag="${t}" aria-pressed="${n.tags.includes(t)}">${t}</button>`).join("")}<input class="sh-mini" id="nb-note" placeholder="Altro: es. torta alle 22" value="${esc(n.note)}" autocomplete="off"></div>
      <p class="sh-err" id="nb-err"></p>
      <button class="sh-save" id="nb-save"><i class="ph ph-check"></i>Salva la prenotazione</button></div></div>`
  ][n.step];
  $("#sheet").innerHTML = `
   <div class="sh-grab"></div>
   <div class="sh-h"><h3>Nuova prenotazione</h3><span class="sp"></span><span class="mute" style="font-size:13px"><i class="ph ph-phone"></i> presa al telefono o in sala</span><button class="icon-btn" data-close aria-label="Chiudi"><i class="ph ph-x"></i></button></div>
-  <div class="sh-days">${days.map(d => `<button data-nd="${d}" aria-pressed="${d === n.date}" ${isMon(d) ? "disabled" : ""}><small>${isMon(d) ? "chiuso" : d === TODAY ? "oggi" : d === tomorrow ? "domani" : dayName(d)}</small><b class="num">${+d.slice(8)}</b></button>`).join("")}</div>
+  <div class="sh-days">${days.map(d => `<button data-nd="${d}" aria-pressed="${d === n.date}" ${isMon(d) ? "disabled" : ""}><small>${isMon(d) ? "chiuso" : d === TODAY ? "oggi" : d === tomorrow ? "domani" : dayName(d)}</small><b class="num">${+d.slice(8)}</b></button>`).join("")}
+   ${days.includes(n.date) ? "" : `<button data-nd="${n.date}" aria-pressed="true"><small>${new Date(n.date + "T12:00").toLocaleDateString("it-IT", { month: "short" })}</small><b class="num">${+n.date.slice(8)}</b></button>`}
+   <label class="sh-pick"><i class="ph ph-calendar-plus"></i><small>Altra data</small><input type="date" id="nb-date" min="${TODAY}" max="${iso(addDays(new Date(), 365))}" value="${n.date}" aria-label="Scegli un'altra data"></label></div>
   <div class="sh-sum">${[["users", n.people ? n.people + (ppl > 1 ? " persone" : " persona") : "Persone"], ["clock", n.time || "Ora"], ["user", n.name || "Nome"]].map(([ic, l], i) => `<button data-ns="${i}" class="${i === n.step ? "on" : ""} ${(i === 0 && n.people) || (i === 1 && n.time) || (i === 2 && n.name) ? "set" : ""}" ${i > n.max ? "disabled" : ""}><i class="ph ph-${ic}"></i>${esc(l)}</button>`).join("")}</div>
   <div class="sh-b" key="${n.step}">${step()}</div>`;
+ // a call for next month: the native date picker, any day in the next year except Mondays
+ $("#nb-date").onchange = e => { const v = e.target.value; if (!v || v < TODAY) return; if (isMon(v)) { toast("Il lunedì siete chiusi: scegliete un altro giorno.", "warning"); e.target.value = n.date; return; } n.date = v; n.time = ""; if (n.step > 1) n.step = 1; drawNew(); $("#sheet .sh-days [aria-pressed=true]")?.scrollIntoView({ inline: "center", block: "nearest" }); };
+ const wt = $("#nb-where"); if (wt) wt.oninput = () => { n.whereTxt = wt.value; $$("#sheet [data-nw]").forEach(b => b.setAttribute("aria-pressed", !wt.value.trim() && b.dataset.nw === n.where)); };
+ const nt = $("#nb-note"); if (nt) nt.oninput = () => { n.note = nt.value; };
  const nm = $("#nb-name"); if (nm) nm.oninput = () => { n.name = nm.value; $("#nb-err").textContent = ""; const c = $$("#sheet .sh-sum button")[2]; c.lastChild.textContent = n.name || "Nome"; c.classList.toggle("set", !!n.name.trim()); };
 }
 function nbStep(s) { NB.step = s; NB.max = Math.max(NB.max, s); drawNew(); }
@@ -304,11 +310,11 @@ function nbClick(e) {
  else if (D.nt) { n.time = D.nt; t.setAttribute("aria-pressed", "true"); setTimeout(() => { nbStep(2); setTimeout(() => $("#nb-name")?.focus(), 350); }, 180); }
  else if (D.ns) nbStep(+D.ns);
  else if (D.key) { n.phone = D.key === "del" ? n.phone.slice(0, -1) : (n.phone + D.key).slice(0, 16); const p = $("#nb-ph"); p.textContent = n.phone || "Telefono"; p.classList.toggle("has", !!n.phone); }
- else if (D.nw !== undefined) { n.where = D.nw; $$("#sheet [data-nw]").forEach(b => b.setAttribute("aria-pressed", b === t)); }
+ else if (D.nw !== undefined) { n.where = D.nw; n.whereTxt = ""; const w = $("#nb-where"); if (w) w.value = ""; $$("#sheet [data-nw]").forEach(b => b.setAttribute("aria-pressed", b === t)); }
  else if (D.tag) { n.tags = n.tags.includes(D.tag) ? n.tags.filter(x => x !== D.tag) : [...n.tags, D.tag]; t.setAttribute("aria-pressed", n.tags.includes(D.tag)); }
  else if (t.id === "nb-save") {
   if (!n.name.trim()) { $("#nb-err").textContent = "Scrivete almeno il cognome."; $("#nb-name").focus(); return; }
-  const r = { id: uid(), name: n.name.trim(), phone: n.phone || "Non indicato", people: n.people === "10+" ? 10 : +n.people, date: n.date, time: n.time, status: "confirmed", table: "", where: n.where, notes: n.tags.join(", "), source: "telefono", lang: "it", created: TODAY };
+  const r = { id: uid(), name: n.name.trim(), phone: n.phone || "Non indicato", people: n.people === "10+" ? 10 : +n.people, date: n.date, time: n.time, status: "confirmed", table: "", where: n.whereTxt.trim() || n.where, notes: [...n.tags, n.note.trim()].filter(Boolean).join(", "), source: "telefono", lang: "it", created: TODAY };
   S.res.push(r); save(); renderNav();
   $("#sheet .sh-b").innerHTML = `<div class="sh-ok"><i class="ph ph-check-circle"></i><p class="sh-q" style="margin:10px 0 4px">Prenotata.</p><p class="mute">${esc(r.name)}, ${r.people} ${r.people > 1 ? "persone" : "persona"}, ${n.date === TODAY ? "oggi" : longDate(n.date)} alle ${r.time}.</p></div>`;
   $("#sheet .sh-sum").style.visibility = "hidden";
