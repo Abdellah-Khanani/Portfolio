@@ -99,7 +99,10 @@ button{cursor:pointer}
 .in{height:42px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--surf);width:100%;outline:0;transition:border-color .2s,box-shadow .2s}
 textarea.in{height:auto;padding:11px 13px;resize:vertical;min-height:84px}
 .in:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+/* iOS gives date and time fields a wide built-in minimum: let them shrink to their column */
+.in{min-width:0;max-width:100%}input.in[type=date],input.in[type=time]{-webkit-appearance:none;appearance:none;display:block;text-align:left}
+.f{min-width:0}
 .empty{padding:40px 20px;text-align:center;color:var(--mute)}
 .empty .ph{font-size:30px;display:block;margin:0 auto 10px;color:var(--line)}
 .view{display:none;animation:vin .45s var(--ease)}
