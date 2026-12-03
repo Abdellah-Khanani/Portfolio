@@ -122,7 +122,9 @@ textarea.in{height:auto;padding:11px 13px;resize:vertical;min-height:84px}
 .kpi.hi .l{color:var(--deep-mute)}.kpi.hi .l .ph{background:var(--deep2);color:var(--acc)}.kpi.hi small{color:var(--deep-mute)}
 .meter{height:6px;border-radius:999px;background:var(--deep2);margin-top:12px;overflow:hidden}
 .meter i{display:block;height:100%;border-radius:999px;background:var(--acc);transition:width 1s var(--ease)}
-.ov-g{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+.ov-g{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+/* on a tablet the weekly hours need the full width: the side cards go below */
+@media(max-width:1366px){#v-hours .ov-g{grid-template-columns:minmax(0,1fr)}#v-hours .ov-g>div:last-child{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}}
 .ov-g2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px}
 .chart{width:100%;height:220px;display:block}
 .chart text{font:12px var(--sans);fill:var(--mute)}
@@ -293,7 +295,7 @@ textarea.in{height:auto;padding:11px 13px;resize:vertical;min-height:84px}
 .setrow div{flex:1}
 .setrow b{display:block;font-weight:600}
 .setrow small{color:var(--mute)}
-.setrow .in{width:110px}
+.setrow .in{width:110px;flex:none}
 
 /* toast */
 .toasts{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:90;display:grid;gap:8px;justify-items:center}
@@ -465,16 +467,56 @@ button{-webkit-user-select:none;user-select:none}
  .toasts{left:12px;right:12px;bottom:90px}.toast{min-width:0;max-width:none}
  .dish-row{grid-template-columns:1fr auto;gap:8px 12px}.dish-row .grip{display:none}.dish-row .price{grid-column:1}.dish-row>.acts{grid-column:2;grid-row:1/3}
 }
+
+/* sign-in: full screen, finger-sized fields, the first administrator is created here once */
+.login{position:fixed;inset:0;z-index:90;display:none;place-items:center;padding:24px;background:var(--bg)}
+.login.on{display:grid}
+.lg-card{width:min(440px,100%);background:var(--surf);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);padding:34px 30px 26px}
+.lg-card .brand{padding:0;margin:0 0 6px}
+.lg-card .brand{text-align:left}.lg-card .brand b{color:var(--ink);font-size:17px !important;letter-spacing:.32em !important;justify-content:flex-start !important}.lg-card .brand b::before{content:none}.lg-card .brand span{display:block !important}
+.lg-card h2{font-size:22px;margin:18px 0 4px;font-weight:600}
+.lg-card p.lg-sub{margin:0 0 20px;color:var(--mute)}
+.lg-card .f{display:grid;gap:6px;margin-bottom:14px;font-size:14px;font-weight:600}
+.lg-card .in{height:54px;font-size:17px}
+.lg-card .btn{width:100%;height:54px;font-size:16px}
+.lg-first{display:none}.login.first .lg-first{display:grid}.login.first .lg-std{display:none}
+.lg-msg{min-height:22px;margin:4px 0 10px;font-size:14px;color:var(--no)}
+.lg-msg.ok{color:var(--ok)}
+.lg-alt{display:flex;justify-content:space-between;gap:12px;margin-top:14px}
+.lg-alt button{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;padding:10px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.me .out{margin-left:auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--side-line);background:none;color:var(--side-mute);display:grid;place-items:center;cursor:pointer;font-size:18px}
+/* accounts */
+.acc-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line2)}
+.acc-row:first-child{border-top:0}
+.acc-row .who{flex:1;min-width:0}.acc-row .who b{display:block;font-weight:600}.acc-row .who small{color:var(--mute);word-break:break-all}
+.acc-row.off{opacity:.5}
+.role{display:inline-flex;padding:4px;border-radius:14px;background:var(--surf2);border:1px solid var(--line)}
+.role button{border:0;background:none;height:40px;padding:0 14px;border-radius:10px;font:inherit;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer}
+.role button[aria-pressed=true]{background:var(--surf);color:var(--ink);box-shadow:var(--sh)}
 </style>
 </head>
 <body>
+<div class="login" id="login">
+ <form class="lg-card" autocomplete="on">
+  <div class="brand"><b>MARECHIARO</b><span>Gestione ristorante</span></div>
+  <h2 class="lg-std">Accedi</h2><h2 class="lg-first">Primo accesso</h2>
+  <p class="lg-sub lg-std">Con l'account che vi ha dato l'amministratore.</p>
+  <p class="lg-sub lg-first">Create l'account amministratore. Gli altri li aggiungerete dal pannello.</p>
+  <label class="f lg-first">Nome<input class="in" name="nome" autocomplete="name"></label>
+  <label class="f">Email<input class="in" name="email" type="email" autocomplete="username" required></label>
+  <label class="f">Password<input class="in" name="pw" type="password" autocomplete="current-password" minlength="6" required></label>
+  <div class="lg-msg" role="status"></div>
+  <button class="btn pri" type="submit">Entra</button>
+  <div class="lg-alt"><button type="button" data-forgot>Password dimenticata?</button><button type="button" data-demo>Prova la demo</button></div>
+ </form>
+</div>
 <div class="app">
  <aside class="side">
   <div class="brand"><b>MARECHIARO</b><span>Gestione ristorante</span></div>
   <nav class="nav" id="nav"></nav>
   <div class="side-foot">
    <div class="live"><i class="dot"></i><span>Prenotazioni online attive</span></div>
-   <div class="me"><div class="av">AD</div><div>Alessandro D'Elia<br><small>Titolare</small></div></div>
+   <div class="me" id="me"><div class="av">AD</div><div>Alessandro D'Elia<br><small>Titolare</small></div></div>
   </div>
  </aside>
  <div class="main">
@@ -491,6 +533,7 @@ button{-webkit-user-select:none;user-select:none}
    <section class="view" data-view="menu" id="v-menu"></section>
    <section class="view" data-view="fish" id="v-fish"></section>
    <section class="view" data-view="hours" id="v-hours"></section>
+   <section class="view" data-view="account" id="v-account"></section>
   </div>
  </div>
 </div>
@@ -503,7 +546,7 @@ button{-webkit-user-select:none;user-select:none}
 <button class="fab" id="fab"><i class="ph ph-plus"></i><span>Nuova prenotazione</span></button>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
-<script src="app.js?v=8"></script>
+<script type="module" src="auth.js?v=2"></script>
 <!-- Umami, tagged per draft so each one has its own counter. Skipped inside the tablet frame, which would count the panel twice;
      data-domains keeps localhost out. -->
 <script>if (window.top === window) { const u = document.createElement("script"); u.defer = true; u.src = "https://cloud.umami.is/script.js"; Object.assign(u.dataset, { websiteId: "a5f40550-e9eb-4055-88af-d4f7bbf08a78", domains: "ak-design.it", tag: "bozza-marechiaro" }); document.head.append(u); }</script>

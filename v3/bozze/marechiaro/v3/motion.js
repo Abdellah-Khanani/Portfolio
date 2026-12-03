@@ -121,6 +121,15 @@
    });
    qa("[data-r]:not(.in)").forEach(el => { const r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { el.style.transition = "none"; el.classList.add("in"); requestAnimationFrame(() => requestAnimationFrame(() => el.style.transition = "")); } });
   };
+  // where a link lands: the booking link centres the form itself, not the section heading above it;
+  // offsetTop ignores the entrance transforms, so the target is the same before and after they play
+  const top = el => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };
+  const aim = t => {
+   const f = t.id === "prenota" && t.querySelector("#booking");
+   if (!f) return top(t);
+   const hd = document.querySelector("header")?.offsetHeight || 72;
+   return Math.max(0, top(f) - Math.max(hd + 28, (innerHeight - f.offsetHeight) / 2));
+  };
   const jump = t => {
    if (busy) return; busy = true;
    if (!veil) makeVeil();
@@ -130,7 +139,7 @@
      .set(letters, { yPercent: 110 })
      .to(veil, { clipPath: "inset(0% 0 0 0)", duration: .75, ease: "expo.inOut" })
      .to(letters, { yPercent: 0, duration: .7, stagger: .035, ease: "expo.out" }, "-=.35")
-     .add(() => { closeMenu(); lenis ? lenis.scrollTo(t, { immediate: true, force: true }) : t.scrollIntoView(); settle(); })
+     .add(() => { closeMenu(); const y = aim(t); lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); settle(); })
      .to(letters, { yPercent: -110, duration: .5, stagger: .025, ease: "expo.in" }, "+=.3")
      .to(veil, { clipPath: "inset(0 0 100% 0)", duration: .8, ease: "expo.inOut" }, "-=.2")
      .set(veil, { visibility: "hidden" });
@@ -142,7 +151,8 @@
    e.preventDefault();
    const far = Math.abs(t.getBoundingClientRect().top) > innerHeight * 1.3;
    if (far || document.body.classList.contains("menu-open")) return jump(t);
-   lenis ? lenis.scrollTo(t, { duration: 1.2, easing: x => 1 - Math.pow(1 - x, 4) }) : t.scrollIntoView({ behavior: "smooth" });
+   const y = aim(t);
+   lenis ? lenis.scrollTo(y, { duration: 1.2, easing: x => 1 - Math.pow(1 - x, 4) }) : scrollTo({ top: y, behavior: "smooth" });
   });
 
   // hero waits for the loader; headline words rise, the rest fades in

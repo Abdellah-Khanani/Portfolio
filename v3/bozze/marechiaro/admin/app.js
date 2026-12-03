@@ -78,11 +78,23 @@ function demo() {
  };
 }
 
+// MC comes from auth.js: demo (this browser only) or signed in, with the restaurant's data from Firestore
+const MC = window.MC || { demo: true };
+const ADMIN = MC.demo || MC.admin;
 let S;
-try { S = JSON.parse(localStorage.getItem("mc-admin-v4")); } catch (e) {}
+if (MC.demo) { try { S = JSON.parse(localStorage.getItem("mc-admin-v4")); } catch (e) {} }
+else S = MC.state;
 if (!S || !S.res) S = demo();
+if (!S.ui) S.ui = demo().ui;
+if (!S.closures) S.closures = [];
 S.ui.day = S.ui.day < TODAY ? FOCUS : S.ui.day;
-const save = () => { try { localStorage.setItem("mc-admin-v4", JSON.stringify({ ...S, fish: { ...S.fish, img: S.fish.img.startsWith("data:") ? "../web/18.jpg" : S.fish.img } })); } catch (e) {} };
+const save = () => {
+ const out = { ...S, fish: { ...S.fish, img: S.fish.img.startsWith("data:") ? "../web/18.jpg" : S.fish.img } };
+ if (MC.demo) { try { localStorage.setItem("mc-admin-v4", JSON.stringify(out)); } catch (e) {} }
+ else MC.push(out);
+};
+// a change made on another tablet arrives here
+window.MC_apply = d => { Object.assign(S, d); renderNav(); if (!$("#sheet").classList.contains("on")) render(); };
 
 /* ---------- toast ---------- */
 function toast(msg, icon = "check-circle", undo) {
@@ -93,10 +105,11 @@ function toast(msg, icon = "check-circle", undo) {
 }
 
 /* ---------- navigation ---------- */
+// the "sala" role sees the service only; site and settings are for administrators
 const VIEWS = [
  ["h", "Servizio"], ["overview", "Panoramica", "squares-four", "Oggi"], ["res", "Prenotazioni", "calendar-check", "Prenot."], ["floor", "Sala e tavoli", "armchair", "Sala"],
- ["h", "Sito"], ["menu", "La carta", "book-open-text", "Carta"], ["fish", "Pescato del giorno", "fish", "Pescato"],
- ["h", "Impostazioni"], ["hours", "Orari e regole", "clock", "Orari"]
+ ...(ADMIN ? [["h", "Sito"], ["menu", "La carta", "book-open-text", "Carta"], ["fish", "Pescato del giorno", "fish", "Pescato"],
+ ["h", "Impostazioni"], ["hours", "Orari e regole", "clock", "Orari"], ["account", "Account", "users-three", "Account"]] : [])
 ];
 const pendingCount = () => S.res.filter(r => r.status === "pending" && r.date >= TODAY).length;
 function renderNav() {
@@ -106,13 +119,14 @@ function renderNav() {
  $("#bellc").textContent = pc; $("#bellc").style.display = pc ? "" : "none";
 }
 function go(v) {
+ if (!VIEWS.some(x => x[0] === v)) v = "overview";
  S.ui.view = v; save();
  $$(".view").forEach(s => s.classList.toggle("on", s.dataset.view === v));
  $("#ttl").textContent = VIEWS.find(x => x[0] === v)[1];
  renderNav(); render();
  scrollTo({ top: 0 });
 }
-function render() { ({ overview: rOverview, res: rRes, floor: rFloor, menu: rMenu, fish: rFish, hours: rHours })[S.ui.view](); }
+function render() { ({ overview: rOverview, res: rRes, floor: rFloor, menu: rMenu, fish: rFish, hours: rHours, account: rAccount })[S.ui.view](); }
 function refresh() { save(); renderNav(); render(); }
 
 /* ---------- shared bits ---------- */
@@ -495,5 +509,66 @@ addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); if (e.key
  const icon = () => { const d = document.documentElement.dataset.theme === "dark"; $("#theme").innerHTML = `<i class="ph ph-${d ? "sun" : "moon"}"></i>`; $('meta[name="theme-color"]').content = d ? "#0b1716" : "#f3f4f2"; };
  icon();
 })();
+
+/* ---------- accounts (administrators only) ---------- */
+const DEMO_USERS = [
+ { uid: "a", nome: "Alessandro D'Elia", email: "alessandro@esempio.it", ruolo: "admin", attivo: true },
+ { uid: "g", nome: "Giuseppe D'Elia", email: "giuseppe@esempio.it", ruolo: "admin", attivo: true },
+ { uid: "s", nome: "Marco (sala)", email: "marco@esempio.it", ruolo: "sala", attivo: true }
+];
+const users = () => (MC.demo ? DEMO_USERS : MC.users);
+const ROLE = { admin: "Amministratore", sala: "Sala" };
+function rAccount() {
+ const me = MC.demo ? "a" : MC.user.uid;
+ $("#v-account").innerHTML = `
+  <div class="ov-g">
+   <div class="card"><div class="card-h"><h2>Chi usa il pannello</h2></div><div class="card-b">
+    ${users().map(u => `<div class="acc-row ${u.attivo ? "" : "off"}"><div class="av">${esc(initials(u.nome))}</div>
+     <div class="who"><b>${esc(u.nome)}${u.uid === me ? " · voi" : ""}</b><small>${esc(u.email)}${u.attivo ? "" : " · disattivato"}</small></div>
+     ${u.uid === me ? `<span class="pill s-confirmed">${ROLE[u.ruolo]}</span>` : `
+     <div class="role" role="group" aria-label="Ruolo">${["admin", "sala"].map(r => `<button data-role="${u.uid}:${r}" aria-pressed="${u.ruolo === r}">${ROLE[r]}</button>`).join("")}</div>
+     <label class="sw" title="Attivo"><input type="checkbox" data-act="${u.uid}" ${u.attivo ? "checked" : ""} aria-label="Account attivo"><span></span></label>`}
+    </div>`).join("")}
+   </div></div>
+   <div class="card" style="align-self:start"><div class="card-h"><h2>Nuovo account</h2></div><div class="card-b">
+    <form id="acc-new" style="display:grid;gap:12px">
+     <label class="f">Nome<input class="in" name="nome" required></label>
+     <label class="f">Email<input class="in" name="email" type="email" required></label>
+     <div class="role" role="group" aria-label="Ruolo" id="acc-role"><button type="button" data-r="sala" aria-pressed="true">Sala</button><button type="button" data-r="admin" aria-pressed="false">Amministratore</button></div>
+     <small class="mute">Sala: vede la giornata e gestisce le prenotazioni. Amministratore: anche carta, orari e account.<br>La persona riceve una mail per scegliere la sua password.</small>
+     <button class="btn pri" type="submit"><i class="ph ph-user-plus"></i>Crea account</button>
+    </form>
+   </div></div>
+  </div>`;
+ const rr = $("#acc-role"); let role = "sala";
+ rr.onclick = e => { const b = e.target.closest("button"); if (!b) return; role = b.dataset.r; $$("button", rr).forEach(x => x.setAttribute("aria-pressed", x === b)); };
+ $("#acc-new").onsubmit = async e => {
+  e.preventDefault(); const f = e.target, nome = f.nome.value.trim(), email = f.email.value.trim();
+  if (MC.demo) { DEMO_USERS.push({ uid: uid(), nome, email, ruolo: role, attivo: true }); rAccount(); return toast(`Account per ${esc(nome)} creato (demo).`, "user-plus"); }
+  f.querySelector("[type=submit]").disabled = true;
+  try { await MC.createUser(nome, email, role); toast(`Account creato: a ${esc(email)} arriva la mail per la password.`, "envelope-simple"); f.reset(); }
+  catch (x) { toast(MC.err(x), "warning"); }
+  f.querySelector("[type=submit]").disabled = false;
+ };
+}
+window.MC_users = () => { if (S.ui.view === "account") rAccount(); };
+document.addEventListener("click", e => {
+ const b = e.target.closest("[data-role]"); if (!b) return;
+ const [id, r] = b.dataset.role.split(":");
+ if (MC.demo) { DEMO_USERS.find(u => u.uid === id).ruolo = r; rAccount(); return; }
+ MC.setUser(id, { ruolo: r }).then(() => toast("Ruolo aggiornato.")).catch(() => toast("Non è stato possibile cambiare il ruolo.", "warning"));
+});
+document.addEventListener("change", e => {
+ const t = e.target; if (t.dataset.act === undefined) return;
+ if (MC.demo) { DEMO_USERS.find(u => u.uid === t.dataset.act).attivo = t.checked; rAccount(); return; }
+ MC.setUser(t.dataset.act, { attivo: t.checked }).then(() => toast(t.checked ? "Account riattivato." : "Account disattivato: non può più entrare.")).catch(() => toast("Modifica non riuscita.", "warning"));
+});
+// who is signed in, with the sign-out button
+(() => {
+ const u = MC.demo ? { nome: "Alessandro D'Elia", ruolo: "admin" } : MC.user;
+ $("#me").innerHTML = `<div class="av">${esc(initials(u.nome))}</div><div>${esc(u.nome)}<br><small>${MC.demo ? "Demo" : ROLE[u.ruolo]}</small></div>${MC.demo ? "" : '<button class="out" id="logout" aria-label="Esci"><i class="ph ph-sign-out"></i></button>'}`;
+ if (!MC.demo) $("#logout").onclick = () => MC.logout();
+})();
+
 $("#today").textContent = new Date().toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
 go(S.ui.view || "overview");
