@@ -255,6 +255,53 @@ html:not(.mo) .mq-track{animation:mq 30s linear infinite}
 .ver h2 em{color:#c9d6e4}
 
 /* michelin */
+.premi{display:grid;gap:56px}
+/* the plaques, drawn in the site's own type and colours (no photos, no brand logos) */
+.plq{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
+.plq>div{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 18px;gap:10px;min-height:190px}
+.plq small{font-size:11px;letter-spacing:.26em;text-transform:uppercase}
+.plq b{font:400 clamp(26px,2.4vw,36px)/1.05 var(--serif)}
+.plq i{font:italic 400 18px var(--serif)}
+.plq .rd{grid-column:1/-1;flex-direction:row;gap:clamp(14px,2vw,28px);background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+/* the red Michelin Guide plaque, as it hangs at the door */
+.plq .mi{width:clamp(120px,12vw,170px);aspect-ratio:1;border-radius:50%;background:#e2001a;color:#fff;display:grid;place-content:center;gap:2px}
+.plq .mi b{font:700 clamp(17px,1.6vw,23px)/1 Arial,Helvetica,sans-serif;letter-spacing:.01em}
+.plq .mi em{font:400 clamp(18px,1.7vw,24px)/1.3 Arial,Helvetica,sans-serif;font-style:normal;color:#fff}
+/* Falstaff: black plaque in a gold frame, gold type */
+.plq .dk{background:#16181b;color:#fff;box-shadow:inset 0 0 0 9px #b8902f,inset 0 0 0 11px #e5c779,inset 0 0 0 14px #16181b,inset 0 0 0 15px rgba(229,199,121,.45)}
+.plq .dk img{width:72%;max-width:150px;filter:invert(1)}
+.plq .dk small,.plq .dk i{color:#e5c779}
+.plq .dk b{font-size:clamp(20px,1.8vw,26px);text-transform:uppercase;letter-spacing:.06em;color:#e5c779}
+.plq .glass{display:flex;gap:2px;height:34px}.plq .glass i{width:9px;border:2px solid #2e9e4f;border-bottom:0;border-radius:2px 2px 9px 9px}.plq .glass i+i{border-color:#d63a3a}
+/* Tripadvisor: white card with the green band */
+.plq .ta{grid-column:1/-1;min-height:0;padding:22px 18px 26px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.plq .ta img{width:min(200px,60%)}
+.plq .ta b{display:block;width:100%;background:#34e0a1;background:#00af87;color:#fff;font:400 clamp(18px,1.6vw,22px) Arial,Helvetica,sans-serif;padding:8px 0}
+.plq .lt{background:var(--paper);box-shadow:inset 0 0 0 1px var(--line),inset 0 0 0 7px var(--paper),inset 0 0 0 8px var(--line)}
+.plq .lt small{color:var(--acc)}
+.premi h2{font-style:italic;margin:26px 0 44px}
+.aw{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.aw li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding:18px 0;border-bottom:1px solid var(--line)}
+.aw b{font:400 clamp(20px,1.7vw,24px)/1.3 var(--serif)}
+.aw span{color:var(--mute);font-size:15px;align-self:center}
+@media(min-width:900px){.premi{grid-template-columns:5fr 6fr;gap:8vw;align-items:center}}
+.stampa-h{margin-bottom:56px}.stampa-h .caps{display:block;margin-bottom:26px}
+.art{display:grid;gap:40px;border-top:1px solid var(--line);padding-top:40px}
+/* the clipping, set again as a magazine page: header, title, standfirst, two columns of grey lines, page number */
+.clip{max-width:420px;width:100%;aspect-ratio:3/4;background:#fbfaf5;padding:34px 30px;box-shadow:0 30px 60px -30px rgba(18,21,24,.35),0 0 0 1px var(--line);display:flex;flex-direction:column;gap:14px;transform:rotate(-1.5deg)}
+.clip-h{display:flex;justify-content:flex-end;gap:6px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:8px}
+.clip-h b{font-weight:400;color:var(--ink)}
+.clip-t{font:400 clamp(30px,3vw,40px)/1 var(--serif);color:var(--acc);text-transform:uppercase;letter-spacing:.01em;margin:6px 0 0}
+.clip-s{font:italic 400 15px/1.35 var(--serif);color:var(--ink);margin:0}
+.clip-c{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px;overflow:hidden}
+.clip-c i{display:block;background:repeating-linear-gradient(to bottom,rgba(18,21,24,.16) 0 2px,transparent 2px 9px);border-radius:1px}
+.clip-c i:first-child{background:linear-gradient(rgba(36,69,106,.14),rgba(36,69,106,.14)) top/100% 44% no-repeat,repeating-linear-gradient(to bottom,rgba(18,21,24,.16) 0 2px,transparent 2px 9px) bottom/100% 52% no-repeat}
+.clip-f{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.art small{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--acc)}
+.art h3{font-size:clamp(34px,3.6vw,56px);line-height:1.08;margin:18px 0 24px}
+.art p{color:var(--mute);max-width:46ch;margin:0}
+.art blockquote{margin:32px 0 0;font:italic 400 clamp(24px,2.2vw,32px)/1.3 var(--serif);color:var(--acc)}
+@media(min-width:900px){.art{grid-template-columns:4fr 7fr;gap:7vw;align-items:center}}
 .mich{text-align:center}
 .mich h2{font-style:italic}
 .mich p{margin:26px auto 0;max-width:40ch}
@@ -273,7 +320,21 @@ html:not(.mo) .mq-track{animation:mq 30s linear infinite}
 .info b{display:block;font-weight:400;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--acc)}
 @media(min-width:900px){.book{grid-template-columns:5fr 7fr;gap:7vw}}
 .bk{position:relative;background:var(--paper);padding:clamp(22px,3.6vw,48px);box-shadow:0 40px 90px -50px rgba(18,21,24,.4);overflow:hidden}
-.bk-sum{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.bk-sum{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.bk-pol{margin:0;font-size:15px;line-height:1.6;color:var(--mute);border-left:2px solid var(--acc);padding-left:16px}
+.bk-pol b{color:var(--ink);font-weight:400}
+.bk-card{border:1px solid var(--line);background:var(--paper);padding:16px 18px;display:grid;gap:12px}
+.bk-card-t{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.bk-card-t span:last-child{display:flex;gap:6px}
+.bk-card-t i{font:700 10px/1 Arial,sans-serif;letter-spacing:0;font-style:normal;padding:4px 6px;border-radius:3px;background:#1a1f71;color:#fff}
+.bk-card-t i:nth-child(2){background:#eb001b}.bk-card-t i:nth-child(3){background:#2e77bc}
+.bk-card-f span{overflow:hidden;text-overflow:ellipsis}
+.bk-card-f{display:grid;grid-template-columns:minmax(0,1fr) auto auto;white-space:nowrap;gap:14px;border-bottom:1px solid var(--line);padding:6px 0 10px;font-size:17px;color:var(--mute)}
+.bk-amt{display:flex;justify-content:space-between;font:italic 400 22px var(--serif)}.bk-amt:empty{display:none}.bk-amt b{font-weight:400;color:var(--acc)}
+.bk-card small{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.bk-chk{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.5;cursor:pointer}
+.bk .bk-chk input[type=checkbox]{width:20px;height:20px;margin:2px 0 0;padding:0;border:0;accent-color:var(--acc);flex:none}
+.bk-demo{font-size:12px;color:var(--acc);background:var(--acc-soft);padding:8px 12px}
 .bk-sum button{all:unset;box-sizing:border-box;display:grid;gap:2px;width:100%;padding:0 10px 14px 0;cursor:pointer;transition:opacity .4s}
 .bk-sum button:disabled{cursor:default;opacity:.35}
 .bk-sum small{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
@@ -286,7 +347,8 @@ html:not(.mo) .mq-track{animation:mq 30s linear infinite}
 .bk-p{grid-area:1/1;display:grid;gap:22px;align-content:start;opacity:0;visibility:hidden;transform:translateX(var(--dx,48px));transition:opacity .55s var(--ease),transform .9s var(--ease),visibility 0s .9s}
 .bk-p.on{opacity:1;visibility:visible;transform:none;transition:opacity .7s var(--ease) .15s,transform 1s var(--ease) .1s,visibility 0s}
 .bk-q{font:400 clamp(30px,3vw,44px)/1.1 var(--serif);margin:0;outline:0}
-.bk-nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.bk-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bk-err a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .bk-nums button{height:clamp(56px,5vw,72px);border:1px solid var(--line);background:transparent;font:400 clamp(26px,2.6vw,38px) var(--serif);cursor:pointer;transition:all .5s var(--ease)}
 .bk-nums button:hover{border-color:var(--ink);transform:translateY(-3px)}
 .bk-nums button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -331,7 +393,7 @@ html:not(.mo) .mq-track{animation:mq 30s linear infinite}
 .bk-ok p{margin:0 auto 16px;font-size:18px;max-width:34ch}
 .bk-ok small{display:block;color:var(--mute);max-width:42ch;margin:0 auto 24px}
 .bk-again{border:0;background:none;font-size:12px;letter-spacing:.22em;text-transform:uppercase;border-bottom:1px solid currentColor;padding:4px 0;cursor:pointer}
-@media(max-width:599px){.bk-sum b{font-size:16px}.bk-row{grid-template-columns:1fr}.bk-cal-g button{width:min(40px,100%)}}
+@media(max-width:599px){.bk-sum small{font-size:9px;letter-spacing:.12em}.bk-sum b{font-size:15px}.bk-row{grid-template-columns:1fr}.bk-cal-g button{width:min(40px,100%)}}
 @media (prefers-reduced-motion:reduce){.bk-p,.bk-p.on,.bk-ok{transition:none}.bk-p.on .bk-chips button{animation:none}}
 
 /* footer */
@@ -340,12 +402,15 @@ footer{background:var(--ink);color:var(--paper);padding:110px 0 40px;overflow:hi
 .ft-g{display:grid;gap:28px;font-size:15px;color:rgba(251,251,249,.65);padding:48px 0;border-block:1px solid rgba(251,251,249,.14)}
 .ft-g b{display:block;font-weight:400;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#c9d6e4;margin-bottom:8px}
 @media(min-width:900px){.ft-g{grid-template-columns:repeat(4,1fr)}}
+.ft-staff{margin:28px 0 0;text-align:center;font-size:13px;letter-spacing:.08em}
+.ft-staff a{color:rgba(251,251,249,.45);text-decoration:none;padding:10px}
+.ft-staff a:hover{color:#c9d6e4}
 .ft-word{font-family:var(--serif);font-style:italic;font-size:clamp(70px,17.4vw,300px);line-height:.95;letter-spacing:-.035em;margin-top:40px;white-space:nowrap;text-align:center}
 footer .btn{background:var(--paper);color:var(--ink)}
 footer .btn::before{background:#c9d6e4}
 
 .draft{position:fixed;left:14px;bottom:14px;z-index:60;display:flex;gap:4px;align-items:center;background:var(--paper);box-shadow:0 0 0 1px var(--line);padding:6px 8px 6px 14px;font-size:12px}
-.draft a{padding:4px 9px;color:var(--mute)}.draft a[aria-current]{background:var(--ink);color:var(--paper)}
+.draft a,.draft button{padding:4px 9px;color:var(--mute);background:none;border:0;font:inherit;cursor:pointer}.draft a[aria-current],.draft button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .fab{position:fixed;right:14px;bottom:14px;z-index:60;height:50px;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .5s,transform .5s}
 body.past .fab{opacity:1;transform:none;pointer-events:auto}
 @media(min-width:900px){.fab{display:none}}
@@ -371,7 +436,7 @@ body.past .fab{opacity:1;transform:none;pointer-events:auto}
   <ol>
    <li><a href="#storia" data-swap data-i="storia_k">La nostra storia</a></li>
    <li><a href="#serata" data-swap data-i="nav_sera">La serata</a></li>
-   <li><a href="#carta" data-swap data-i="nav_menu">La carta</a></li>
+   <li><a href="#premi" data-swap data-i="premi_k">Riconoscimenti</a></li>
    <li><a href="#pizza" data-swap data-i="pizza_h">La pizza</a></li>
    <li><a href="#sala" data-swap data-i="nav_foto">La sala</a></li>
    <li><a href="#prenota" data-swap data-i="book">Prenota</a></li>
@@ -389,7 +454,7 @@ body.past .fab{opacity:1;transform:none;pointer-events:auto}
     <div class="caps" data-fade data-i="mich">Segnalato dalla Guida Michelin</div>
     <h1 data-split data-i="hero_h">Il mare di Napoli, <em>a lume di candela.</em></h1>
     <p class="lead" data-fade data-i="hero_p"></p>
-    <div class="cta" data-fade><a class="btn" href="#prenota" data-mag data-i="book">Prenota</a><a class="btn out" href="#carta" data-i="hero_menu">Sfoglia la carta</a></div>
+    <div class="cta" data-fade><a class="btn" href="#prenota" data-mag data-i="book">Prenota</a><a class="btn out" href="#premi" data-i="hero_premi">I riconoscimenti</a></div>
    </div>
    <div class="collage">
     <a class="circ" href="#prenota" data-fade aria-label="Prenota">
@@ -447,7 +512,7 @@ body.past .fab{opacity:1;transform:none;pointer-events:auto}
    <article class="mo-card"><div class="ph"><img src="../web/07.jpg" alt="" loading="lazy"></div><h3 data-i="s2h"></h3><p data-i="s2p"></p></article>
    <article class="mo-card"><div class="ph"><img src="../web/15.jpg" alt="" loading="lazy"></div><h3 data-i="s3h"></h3><p data-i="s3p"></p></article>
    <article class="mo-card"><div class="ph"><img src="../web/14.jpg" alt="" loading="lazy"></div><h3 data-i="s4h"></h3><p data-i="s4p"></p></article>
-   <article class="mo-card"><div class="ph"><img src="../web/11.jpg" alt="" loading="lazy"></div><h3 data-i="s5h"></h3><p data-i="s5p"></p></article>
+   <article class="mo-card"><div class="ph"><img src="../web/05.jpg" alt="" loading="lazy"></div><h3 data-i="s5h"></h3><p data-i="s5p"></p></article>
    <article class="mo-card"><div class="ph"><img src="../web/02.jpg" alt="" loading="lazy"></div><h3 data-i="s6h"></h3><p data-i="s6p"></p></article>
    <article class="mo-card"><div class="ph"><img src="../web/03.jpg" alt="" loading="lazy"></div><h3 data-i="s7h"></h3><p data-i="s7p"></p></article>
   </div>
@@ -478,27 +543,12 @@ body.past .fab{opacity:1;transform:none;pointer-events:auto}
   </div>
  </section>
 
- <section class="carta pad" id="carta">
-  <div class="w">
-   <div class="carta-head"><h2 data-split data-i="menu_h">La carta</h2><p class="lead mute" data-up data-i="menu_p"></p></div>
-   <div class="carta-g">
-    <div class="tabs" id="tabs" role="tablist"></div>
-    <div class="sheet" data-up>
-     <div class="sheet-t" id="sheet-t"></div>
-     <ul class="dishes" id="dishes"></ul>
-     <div class="legend"><span><span class="ico">P</span><span data-i="lg_p"></span></span><span><span class="ico ico-g">G</span><span data-i="lg_g"></span></span></div>
-     <p class="note" data-i="menu_note"></p>
-    </div>
-   </div>
-  </div>
- </section>
-
  <section class="pad" id="pizza">
   <div class="w pizza-g">
    <div class="ph p1" data-clip><img data-par="6" src="../web/17.jpg" alt="Le lanterne davanti al forno della pizza" loading="lazy"></div>
    <div class="ph p2" data-up><img src="../web/04.jpg" alt="Pizza dal forno a legna" loading="lazy"></div>
    <div class="pizza-txt">
-    <h2 data-split data-i="pizza_h">La pizza, dal forno a legna</h2>
+    <h2 data-split data-i="pizza_h">Pizza al forno a legna</h2>
     <p class="lead mute" data-up data-i="pizza_p"></p>
     <p class="pizza-q" data-up><span data-i="q"></span><small data-i="q_s"></small></p>
    </div>
@@ -521,8 +571,49 @@ body.past .fab{opacity:1;transform:none;pointer-events:auto}
   <div class="w"><h2 data-split data-i="ver_h">La veranda</h2><p data-up data-i="ver_p"></p></div>
  </section>
 
- <section class="pad mich">
-  <div class="w"><span class="caps" data-up>Guide Michelin</span><h2 data-split data-i="mich">Segnalato dalla Guida Michelin</h2><p class="lead mute" data-up data-i="mich_p"></p></div>
+ <section class="pad" id="premi">
+  <div class="w premi">
+   <div class="plq" data-up aria-hidden="true">
+    <div class="rd"><span class="mi"><b>MICHELIN</b><em>2025</em></span><span class="mi"><b>MICHELIN</b><em>2026</em></span></div>
+    <div class="dk"><img src="../web/logos/falstaff.svg" alt=""><small>Restaurant Guide 2027</small><b>Best of Italy</b><i>89/100</i></div>
+    <div class="lt"><span class="glass"><i></i><i></i></span><small>Italian Wine List</small><b>I luoghi del buon bere</b></div>
+    <div class="ta"><img src="../web/logos/tripadvisor.svg" alt=""><b>Certificato di Eccellenza</b></div>
+   </div>
+   <div>
+    <span class="caps" data-up data-i="premi_k">Riconoscimenti</span>
+    <h2 data-split data-i="mich">Segnalato dalla Guida Michelin</h2>
+    <ul class="aw">
+     <li data-up><b>Guida Michelin</b><span>2025 · 2026</span></li>
+     <li data-up><b>Falstaff · Best of Italy</b><span>Restaurant Guide 2027 · 89/100</span></li>
+     <li data-up><b>Falstaff</b><span>Restaurant Guide 2025</span></li>
+     <li data-up><b>Falstaff</b><span>Restaurantguide Südtirol 2024</span></li>
+     <li data-up><b>Falstaff</b><span>Restaurantguide International</span></li>
+     <li data-up><b>Italian Wine List</b><span data-i="aw_iwl">I luoghi del buon bere</span></li>
+     <li data-up><b>Tripadvisor</b><span data-i="aw_ta">Certificato di Eccellenza</span></li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="pad" id="stampa" style="padding-top:0">
+  <div class="w">
+   <div class="stampa-h"><span class="caps" data-up data-i="stampa_k">Dicono di noi</span><h2 data-split data-i="stampa_h">Articoli</h2></div>
+   <article class="art" data-up>
+    <div class="clip" aria-hidden="true">
+     <div class="clip-h"><b>Speciale</b> Trentino Alto Adige</div>
+     <p class="clip-t">Pesce fresco a Bolzano</p>
+     <p class="clip-s">Il Ristorante Marechiaro e la famiglia D'Elia</p>
+     <div class="clip-c"><i></i><i></i></div>
+     <div class="clip-f"><span>PIÙ Salute&amp;Benessere</span><span>59</span></div>
+    </div>
+    <div class="art-t">
+     <small>PIÙ Salute&amp;Benessere · Speciale Trentino Alto Adige</small>
+     <h3>Pesce fresco a Bolzano</h3>
+     <p data-i="art1_p"></p>
+     <blockquote>«Chi lo conosce lo sa. E ci torna.»</blockquote>
+    </div>
+   </article>
+  </div>
  </section>
 
  <section class="sala" id="sala" style="padding-bottom:clamp(110px,13vw,200px)">
@@ -532,7 +623,7 @@ body.past .fab{opacity:1;transform:none;pointer-events:auto}
     <div class="ph" data-up><img src="../web/07.jpg" alt="La sala" loading="lazy"></div>
     <div class="ph" data-up><img src="../web/05.jpg" alt="Il pescato servito in sala" loading="lazy"></div>
     <div class="ph" data-up><img src="../web/16.jpg" alt="I lampadari della sala" loading="lazy"></div>
-    <div class="ph" data-up><img src="../web/11.jpg" alt="Il servizio in sala" loading="lazy"></div>
+    <div class="ph" data-up><img src="../web/15.jpg" alt="Un antipasto servito in sala" loading="lazy"></div>
     <div class="ph" data-up><img src="../web/10.jpg" alt="Un tavolo apparecchiato" loading="lazy"></div>
     <div class="ph" data-up><img src="../web/03.jpg" alt="Una candela sul tavolo" loading="lazy"></div>
    </div>
@@ -549,6 +640,7 @@ body.past .fab{opacity:1;transform:none;pointer-events:auto}
      <div><b data-i="h_off"></b><span data-i="h_offv"></span></div>
      <div><b>Tel.</b><a href="tel:+390471402319">0471 402319</a> / <a href="tel:+393388223580">338 822 3580</a></div>
      <div><b>Email</b><a class="ul" href="mailto:ristorantemarechiaro.bolzano@gmail.com">ristorantemarechiaro.bolzano@gmail.com</a></div>
+     <div><b data-i="all_h">Allergie</b><span data-i="all_p"></span></div>
      <div><b data-i="dove_h"></b><span data-i="addr"></span><br><a class="ul" href="https://www.google.com/maps/search/?api=1&query=Ristorante+Marechiaro+Bolzano" target="_blank" rel="noopener" data-i="maps"></a></div>
     </div>
    </div>
@@ -568,22 +660,21 @@ body.past .fab{opacity:1;transform:none;pointer-events:auto}
    <div><b>Guide Michelin</b><span data-i="mich"></span></div>
   </div>
   <div class="ft-word" aria-hidden="true">Marechiaro</div>
+  <p class="ft-staff"><a href="../social/" rel="nofollow">Area riservata · Social</a></p>
  </div>
 </footer>
 
 <a class="btn fab" href="#prenota" data-i="book">Prenota</a>
-<nav class="draft" aria-label="Bozze"><span data-i="draft"></span><a href="b-bianco.html" aria-current="page">B</a><a href="c-mare.html">C</a></nav>
+<nav class="draft" aria-label="Versione della prenotazione"><span data-i="draft"></span><button type="button" data-pay="garanzia">Carta a garanzia</button><button type="button" data-pay="caparra">Caparra 50 €</button></nav>
 
-<script src="shared.js?v=12"></script>
+<script src="shared.js?v=16"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="motion.js?v=13"></script>
 <script>
-// the printed-menu heading follows the selected category; the overlay picture follows the hovered link
+// the overlay picture follows the hovered link
 (() => {
- const head = () => { const on = document.querySelector('#tabs [aria-selected="true"]'); document.getElementById("sheet-t").textContent = on ? on.textContent : ""; };
- new MutationObserver(head).observe(document.getElementById("tabs"), { childList: true }); head();
  const pics = ["01", "10", "05", "13", "16", "07"], op = document.querySelector(".ovl-pic img");
  document.querySelectorAll(".ovl li a").forEach((a, i) => a.addEventListener("pointerenter", () => op.src = `../web/${pics[i]}.jpg`));
 })();

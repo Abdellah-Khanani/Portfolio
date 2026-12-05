@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#24456a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Marechiaro">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Marechiaro · Social</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Playfair+Display:ital@0;1&family=Questrial&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="../admin/panel.css?v=1">
+<link rel="stylesheet" href="../admin/social.css?v=6">
+<link rel="stylesheet" href="solo.css?v=2">
+</head>
+<body class="solo">
+<div class="pin" id="pin">
+ <div class="pin-card">
+  <div class="pin-brand"><b>MARECHIARO</b><span>Social</span></div>
+  <h2 id="pin-t">Inserite il PIN</h2>
+  <p class="pin-sub" id="pin-s">Il PIN del ristorante, lo stesso per tutti.</p>
+  <div class="pin-dots" id="pin-d" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="pin-msg" id="pin-m" role="status"></div>
+  <div class="pin-pad" id="pin-pad" role="group" aria-label="Tastierino">
+   <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+   <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+   <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+   <span></span><button data-k="0">0</button><button data-k="del" aria-label="Cancella"><i class="ph ph-backspace"></i></button>
+  </div>
+  <label class="pin-keep"><input type="checkbox" id="pin-keep" checked> Ricorda su questo dispositivo</label>
+  <button class="pin-inst" id="pin-inst" hidden><i class="ph ph-download-simple"></i><span>Installa l'app sul telefono</span></button>
+  <p class="pin-ios" id="pin-ios" hidden>Su iPhone: tasto <i class="ph ph-export"></i> Condividi, poi «Aggiungi a Home».</p>
+ </div>
+</div>
+
+<div class="app">
+ <aside class="side"><nav class="nav" id="nav"></nav><div id="me"></div></aside>
+ <div class="main">
+  <header class="top"><div class="top-in">
+   <div class="solo-brand"><b>MARECHIARO</b></div>
+   <h1 id="ttl">Social</h1><span class="date" id="today"></span><span class="sp"></span>
+   <label class="search"><input id="q" aria-label="Cerca"></label>
+   <button class="icon-btn" id="bell" aria-label="Da confermare"><span class="badge" id="bellc">0</span></button>
+   <button class="icon-btn" id="theme" aria-label="Tema chiaro o scuro"><i class="ph ph-moon"></i></button>
+   <button class="icon-btn" id="lock" aria-label="Blocca"><i class="ph ph-lock-simple"></i></button>
+  </div></header>
+  <div class="content" id="content">
+   <section class="view" data-view="home" id="v-home"></section>
+   <section class="view" data-view="serv" id="v-serv"></section>
+   <section class="view" data-view="req" id="v-req"></section>
+   <section class="view" data-view="fish" id="v-fish"></section>
+   <section class="view" data-view="social" id="v-social"></section>
+   <section class="view" data-view="hours" id="v-hours"></section>
+   <section class="view" data-view="account" id="v-account"></section>
+  </div>
+ </div>
+</div>
+<nav class="mnav" id="mnav"></nav>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-hidden="true"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-hidden="true"></div>
+<button class="fab" id="fab"><i class="ph ph-plus"></i><span>Nuova prenotazione</span></button>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="solo.js?v=2"></script>
+</body>
+</html>

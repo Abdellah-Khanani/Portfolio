@@ -1,0 +1,44 @@
+/* Marechiaro Social on its own: only the Social screen, a top bar and the PIN. */
+body.solo .side,body.solo .mnav,body.solo .fab,body.solo .search,body.solo #bell{display:none!important}
+body.solo .app{grid-template-columns:1fr}
+body.solo:not(.unlocked) .app{visibility:hidden}
+.solo-brand b{display:flex;align-items:center;gap:10px;font:400 15px var(--disp);letter-spacing:.32em;color:var(--ink)}
+.solo-brand b::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc)}
+body.solo .top-in{gap:16px}
+body.solo #ttl{padding-left:16px;border-left:1px solid var(--line)}
+body.solo .content{padding-bottom:calc(60px + env(safe-area-inset-bottom));margin:0 auto}
+@media(max-width:700px){
+ body.solo .top-in{height:60px;padding:0 16px;gap:10px}
+ body.solo .date{display:none}
+ body.solo #ttl{font-size:18px;padding-left:12px}
+ body.solo .solo-brand b{font-size:13px;letter-spacing:.26em}
+ body.solo .content{padding:16px 14px calc(40px + env(safe-area-inset-bottom))}
+}
+
+/* PIN */
+.pin{position:fixed;inset:0;z-index:90;display:none;place-items:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:var(--acc);overflow:auto}
+.pin.on{display:grid}
+.pin-card{width:min(380px,100%);text-align:center;color:#fff}
+.pin-brand b{display:block;font:400 18px var(--disp);letter-spacing:.38em;margin-left:.38em}
+.pin-brand span{display:block;margin-top:8px;font:italic 400 22px "Playfair Display",serif;color:#b9c9db}
+.pin-card h2{margin:40px 0 6px;font-size:21px;font-weight:600}
+.pin-sub{margin:0;color:#c9d6e4;font-size:15px;min-height:22px}
+.pin-dots{display:flex;justify-content:center;gap:18px;margin:30px 0 10px}
+.pin-dots i{width:15px;height:15px;border-radius:50%;border:1.5px solid #b9c9db;transition:background .15s,transform .15s var(--ease)}
+.pin-dots i.on{background:#fff;border-color:#fff;transform:scale(1.08)}
+.pin-dots.shake{animation:pinShake .4s}
+@keyframes pinShake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.pin-msg{min-height:22px;font-size:14px;color:#dfe5ec;margin-bottom:14px}
+.pin-msg.bad{color:#ffd9d3}
+.pin-pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px 26px;justify-content:center}
+.pin-pad button{width:76px;height:76px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font:400 30px var(--disp);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .1s;-webkit-tap-highlight-color:transparent}
+.pin-pad button:active{background:rgba(255,255,255,.26);transform:scale(.95)}
+.pin-pad button[data-k=del]{background:none}
+.pin-pad button[data-k=del] .ph{font-size:26px}
+.pin-keep{display:inline-flex;align-items:center;gap:10px;margin-top:28px;font-size:14px;color:#dfe5ec}
+.pin-keep input{width:20px;height:20px;accent-color:#fff}
+.pin-inst{display:flex;align-items:center;justify-content:center;gap:10px;margin:22px auto 0;height:50px;padding:0 22px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:none;color:#fff;font:600 15px var(--sans);cursor:pointer}
+.pin-inst[hidden],.pin-ios[hidden]{display:none}
+.pin-ios{margin:22px 0 0;font-size:14px;color:#c9d6e4}
+@media(max-height:700px){.pin-card h2{margin-top:24px}.pin-dots{margin-top:20px}.pin-pad{gap:10px 22px}.pin-pad button{width:68px;height:68px}}
+@media (prefers-reduced-motion:reduce){.pin-dots.shake{animation:none}}
