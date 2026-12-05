@@ -130,3 +130,15 @@ body:has(#v-social.on) .fab{display:none}
  .sx-post{grid-template-columns:64px minmax(0,1fr);gap:6px 14px;align-items:start}.sx-post canvas{grid-row:span 2}.sx-post>.pill{grid-column:2;justify-self:start}
  .sx-long{display:none}.sx-long+span{text-transform:capitalize}.sx-top>.sp{display:none}.sx-ig{height:34px;font-size:12px;padding:0 12px 0 10px}.sx-ig>.ph{font-size:18px}}
 @media (prefers-reduced-motion:reduce){.enter .sx-tpl,.enter .sx-post,.enter .sx-img,.enter .sx-sec,.sx-hint{animation:none}}
+
+/* publishing through Instagram */
+.sx-igs{display:grid;gap:16px;padding:4px 0 10px;max-width:560px}
+.sx-igs p{margin:0;font-size:16px;line-height:1.5}
+.sx-igs ol{margin:0;padding-left:22px;display:grid;gap:10px;font-size:16px;line-height:1.45}
+.sx-igs .sx-ok{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ok)}
+.sx-igs .sx-ok .ph{font-size:24px}
+.sx-igs .sx-q{font-weight:600;font-size:18px;margin-top:6px}
+.sx-igd{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.sx-igd .btn{height:52px}
+.sx-igd .btn.big{flex:1 1 260px}
+.sx-alert.due>.ph:first-child{color:var(--acc)}

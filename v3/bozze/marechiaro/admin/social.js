@@ -1,6 +1,6 @@
 /* Marechiaro, Social: make Instagram stories and posts from the panel, plan them, keep the photos.
    Graphics are drawn on a canvas at Instagram size (1080×1920 story, 1080×1350 post) so what you see is exactly what gets published.
-   In the draft, publishing is simulated: the real one goes through the Instagram API from a server function. */
+   Publishing goes through the phone: the image is handed to Instagram with the share sheet and the caption is copied, ready to paste. */
 
 const SX_UP_KEY = "mc-social-up";
 const SX_FMT = { story: { name: "Storia", h: 1920, ratio: "9:16" }, post: { name: "Post", h: 1350, ratio: "4:5" } };
@@ -108,7 +108,9 @@ function wrap(g, text, w) {
  return out.filter((l, i, a) => l || a.length === 1);
 }
 // largest size from max down to min where the text fits in n lines
-function fit(g, text, w, max, min, n, kind) { let s = max; for (; s > min; s -= 4) { font(g, s, kind); if (wrap(g, text, w).length <= n) break; } font(g, s, kind); return { s, lines: wrap(g, text, w) }; }
+function fit(g, text, w, max, min, n, kind) { let s = max; for (; s > min; s -= 4) { font(g, s, kind); if (wrap(g, text, w).length <= n) break; } font(g, s, kind); return { s, lines: balance(g, text, w) }; }
+// same number of lines, but even: no single word left alone on the last line
+function balance(g, text, w) { const L = wrap(g, text, w); if (L.length < 2) return L; let lo = w * .4, hi = w; while (hi - lo > 4) { const m = (lo + hi) / 2; if (wrap(g, text, m).length > L.length) lo = m; else hi = m; } return wrap(g, text, hi); }
 function lines(g, arr, x, y, lh, align = "left") { g.textAlign = align; arr.forEach((l, i) => g.fillText(l, x, y + i * lh)); g.textAlign = "left"; return y + arr.length * lh; }
 function spaced(g, text, x, y, px, sp, color, align = "left") {
  font(g, px); g.fillStyle = color; const t = String(text || "").toUpperCase(); let w = 0; for (const ch of t) w += g.measureText(ch).width + sp; w -= sp;
@@ -138,134 +140,140 @@ const listH = (n, px, center) => n * px * (center ? 2.15 : 1.62);
 // list size: bigger when there are few names
 const lpx = (n, story) => (story ? [52, 52, 52, 50, 48, 44, 42, 38, 36] : [46, 46, 46, 44, 42, 38, 36, 32, 30])[Math.min(n, 8)];
 
+// the words of a graphic as one measured block: every style measures it first, then builds frame and photo around it
+// parts: kick, title, sub (second language), orn (ornament), list, body, note. Scale s shrinks everything together.
+function block(g, c, o, s) {
+ const w = o.w, A = o.align || "left", K = o.col, only = o.only || ["kick", "title", "sub", "orn", "list", "body", "note"], ops = [];
+ let h = 0;
+ const add = (gap, hh, fn) => { const y0 = ops.length ? h + gap : 0; ops.push([y0, fn]); h = y0 + hh; };
+ const ax = x => A === "center" ? x + w / 2 : x;
+ const txt = (arr, px, lh, kind, color, gap) => { if (!arr.length) return; add(gap, (arr.length - 1) * lh + px * 1.08, (x, y) => { font(g, px, kind); g.fillStyle = color; lines(g, arr, ax(x), y + px * .82, lh, A); }); };
+ const has = k => only.includes(k);
+ if (has("kick") && c.kick) { const px = Math.round(24 * s); add(0, px * .8, (x, y) => spaced(g, c.kick, ax(x), y + px * .76, px, Math.round(8 * s), K.acc, A)); }
+ let ts = 0;
+ if (has("title") && c.title[0]) { const t = fit(g, c.title[0], w, Math.round(o.tmax * s), Math.round((o.tmin || 48) * s), o.tlines || 2, "it"); ts = t.s; txt(t.lines, t.s, t.s * 1.06, "it", K.ink, Math.round(28 * s)); }
+ if (has("sub") && c.title[1]) { const px = Math.max(Math.round(26 * s), Math.round((ts || o.tmax * s) * .42)); font(g, px, "it"); txt(wrap(g, c.title[1], w), px, px * 1.3, "it", K.soft, Math.round(12 * s)); }
+ if (has("orn") && o.orn) add(Math.round(30 * s), 4, (x, y) => { g.fillStyle = K.acc; g.fillRect(x + w / 2 - 40 * s, y + 1, 80 * s, 2); g.beginPath(); g.arc(x + w / 2, y + 2, 6 * s, 0, Math.PI * 2); g.fill(); });
+ const L = c.lines;
+ if (has("list") && L.length) {
+  const mode = o.list || "rows", gap = Math.round(40 * s);
+  if (mode === "inline") { const px = Math.round(34 * s); font(g, px); txt(wrap(g, L.map(l => l[0]).join("  ·  "), w), px, px * 1.36, "sans", K.ink, gap); }
+  else { const px = Math.round(lpx(L.length, o.story) * s * (o.listK || 1)), center = mode === "center", de = L.some(l => l[1]);
+   const lh = center ? px * (de ? 2.15 : 1.5) : px * 1.62, hh = (L.length - 1) * lh + (center && de ? px * 1.5 : px * 1.1);
+   add(gap, hh, (x, y) => list(g, L, x, y + px * .86, w, px, K.ink, K.soft, center ? null : K.rule, center ? "center" : "left")); }
+ }
+ if (has("body") && c.body[0]) { let px = Math.round(36 * s); font(g, px); txt(wrap(g, c.body[0], w), px, px * 1.38, "sans", K.body, Math.round(36 * s));
+  if (c.body[1]) { px = Math.round(30 * s); font(g, px); txt(wrap(g, c.body[1], w), px, px * 1.38, "sans", K.soft, Math.round(10 * s)); } }
+ if (has("note") && c.note[0]) { const px = Math.round(30 * s); font(g, px, "it"); txt(wrap(g, c.note[0] + (c.note[1] ? "  ·  " + c.note[1] : ""), w), px, px * 1.3, "it", K.acc, Math.round(34 * s)); }
+ return { h, s, draw(x, y) { ops.forEach(([dy, fn]) => fn(x, y + dy)); return y + h; } };
+}
+// the largest scale at which the block fits maxH
+function fitBlock(g, c, o, maxH) { let b; for (let s = o.grow || 1; s >= .5; s -= .04) { b = block(g, c, o, s); if (b.h <= maxH) return b; } return b; }
+// same scale for several blocks that share one height
+function fitBlocks(g, c, os, maxH) { let bs; for (let s = os[0].grow || 1; s >= .5; s -= .04) { bs = os.map(o => block(g, c, o, s)); if (bs.reduce((a, b) => a + b.h, 0) <= maxH) return bs; } return bs; }
+
+const INK = { ink: C.ink, soft: C.soft, mute: C.mute, body: C.mute, acc: C.acc, rule: C.line };
+const ON_BLUE = { ink: "#fff", soft: C.accLight, mute: C.accLight, body: "#e8eef5", acc: C.accLight, rule: "rgba(255,255,255,.14)" };
+const footer = (g, x, w, y, mk, place) => { mark(g, x, y, 40, mk); font(g, 24); g.fillStyle = place; g.textAlign = "right"; g.fillText(PLACE, x + w, y - 4); g.textAlign = "left"; };
+
 // eight looks; each draws in a 1080-wide space of height H
 const STYLES = {
  carta: { name: "Carta", draw(g, H, c, img, ph, story) {
   g.fillStyle = C.paper; g.fillRect(0, 0, 1080, H);
-  const top = story ? 220 : 80, bot = story ? 240 : 80, x = 84, w = 912, many = c.lines.length, px = lpx(many, story);
-  spaced(g, c.kick, x, top + 10, 26, 8, C.acc);
-  // measure the words first, the photo takes what is left
-  const t = fit(g, c.title[0], w, story ? 104 : 92, 56, 2, "it");
-  font(g, Math.round(t.s * .46), "it"); const tde = c.title[1] ? wrap(g, c.title[1], w) : [];
-  font(g, 38); const b1 = c.body[0] ? wrap(g, c.body[0], w) : []; font(g, 32); const b2 = c.body[1] ? wrap(g, c.body[1], w) : [];
-  const textH = t.s * .8 + t.lines.length * t.s * 1.05 + tde.length * t.s * .56 + 34 + (many ? px + listH(many, px) : 0) + (b1.length ? 40 + b1.length * 52 + b2.length * 44 + 6 : 0) + (c.note[0] ? 60 : 0);
-  let y = top + 48; const room = H - bot - 90 - y - textH - 70;
-  const phH = img || ph?.want ? Math.max(0, Math.min(room, (H - top - bot) * .5)) : 0;
-  if (phH > 160) { cover(g, img, x, y, w, phH, ph); y += phH + 70; } else y += 40;
-  g.fillStyle = C.ink; font(g, t.s, "it"); y = lines(g, t.lines, x, y + t.s * .8, t.s * 1.05);
-  if (tde.length) { font(g, Math.round(t.s * .46), "it"); g.fillStyle = C.soft; y = lines(g, tde, x, y + 4, t.s * .56); }
-  y += 34;
-  if (many) y = list(g, c.lines, x, y + px, w, px, C.ink, C.soft, C.line);
-  if (b1.length) { font(g, 38); g.fillStyle = C.mute; y = lines(g, b1, x, y + 40, 52); if (b2.length) { font(g, 32); g.fillStyle = C.soft; y = lines(g, b2, x, y + 6, 44); } }
-  if (c.note[0]) { font(g, 32, "it"); g.fillStyle = C.acc; g.fillText(c.note[0] + (c.note[1] ? "  ·  " + c.note[1] : ""), x, y + 46); }
+  const top = story ? 220 : 80, bot = story ? 240 : 80, x = 84, w = 912, avail = H - top - bot - 100;
+  const wantPh = !!(img || ph?.want), o = { w, col: INK, tmax: story ? 104 : 92, tmin: 52, story, grow: wantPh ? 1.25 : 1.5 };
+  let b = fitBlock(g, c, o, wantPh ? avail - 300 : avail), phH = 0;
+  if (wantPh) { phH = Math.min(avail - b.h - 64, Math.round((H - top - bot) * .52)); if (phH < 240) { phH = 0; b = fitBlock(g, c, { ...o, grow: 1.5 }, avail); } }
+  let y = top;
+  if (phH) { cover(g, img, x, y, w, phH, ph); y += phH + 64 + Math.max(0, (avail - phH - 64 - b.h) * .3); }
+  else y += Math.max(0, (avail - b.h) * .42);
+  b.draw(x, y);
   g.fillStyle = C.accSoft; g.fillRect(x, H - bot - 56, w, 2);
-  mark(g, x, H - bot, 40, C.acc); font(g, 24); g.fillStyle = C.mute; g.textAlign = "right"; g.fillText(PLACE, x + w, H - bot - 4); g.textAlign = "left";
+  footer(g, x, w, H - bot, C.acc, C.mute);
  } },
  foto: { name: "Foto piena", draw(g, H, c, img, ph, story) {
   cover(g, img, 0, 0, 1080, H, ph);
   const gr = g.createLinearGradient(0, 0, 0, 360); gr.addColorStop(0, "rgba(0,0,0,.42)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 1080, 360);
   mark(g, 72, (story ? 210 : 70) + 40, 52, "#fff");
-  const x = 60, w = 960, bot = story ? 230 : 60, px = 38, many = Math.min(c.lines.length, 8);
-  g.font = `${px}px ${SANS}`; const items = c.lines.slice(0, 8).map(l => l[0]).join("  ·  "), itemsL = many ? wrap(g, items, w - 96) : [];
-  font(g, 78, "it"); const tl = wrap(g, c.title[0], w - 96).slice(0, 3);
-  const h = 80 + 40 + tl.length * 84 + (c.title[1] ? 54 : 0) + (itemsL.length ? itemsL.length * 54 + 30 : 0) + (c.body[0] ? 70 : 0) + (c.note[0] ? 56 : 0) + 30;
-  const y0 = H - bot - h; g.fillStyle = C.card; rrect(g, x, y0, w, h, 14); g.fill();
-  let y = y0 + 78; spaced(g, c.kick, x + 48, y, 24, 8, C.acc);
-  font(g, 78, "it"); g.fillStyle = C.ink; y = lines(g, tl, x + 48, y + 92, 84);
-  if (c.title[1]) { font(g, 36, "it"); g.fillStyle = C.soft; g.fillText(c.title[1], x + 48, y + 2); y += 54; }
-  if (itemsL.length) { font(g, px); g.fillStyle = C.ink; y = lines(g, itemsL, x + 48, y + 40, 54); }
-  if (c.body[0]) { font(g, 34); g.fillStyle = C.mute; g.fillText(wrap(g, c.body[0], w - 96)[0], x + 48, y + 50); y += 70; }
-  if (c.note[0]) { font(g, 30, "it"); g.fillStyle = C.acc; g.fillText(c.note[0], x + 48, y + 40); }
+  const x = 60, w = 960, pad = 52, bot = story ? 230 : 60;
+  const b = fitBlock(g, c, { w: w - pad * 2, col: INK, tmax: 78, tmin: 46, tlines: 3, list: "inline", story }, H * (story ? .5 : .62) - pad * 2);
+  const h = b.h + pad * 2, y0 = H - bot - h;
+  g.fillStyle = C.card; rrect(g, x, y0, w, h, 14); g.fill();
+  b.draw(x + pad, y0 + pad);
  } },
  blu: { name: "Blu pieno", draw(g, H, c, img, ph, story) {
   g.fillStyle = C.acc; g.fillRect(0, 0, 1080, H);
-  const top = story ? 230 : 84, bot = story ? 240 : 84, x = 90, w = 900, many = c.lines.length, px = lpx(many, story) - 4;
-  spaced(g, c.kick, x, top, 26, 8, C.accLight);
-  const t = fit(g, c.title[0], w, story ? 124 : 104, 60, 3, "it"); g.fillStyle = "#fff"; let y = lines(g, t.lines, x, top + 40 + t.s, t.s * 1.02);
-  if (c.title[1]) { font(g, Math.round(t.s * .42), "it"); g.fillStyle = C.accLight; y = lines(g, wrap(g, c.title[1], w), x, y + 6, t.s * .52); }
-  font(g, 38); const b1 = c.body[0] ? wrap(g, c.body[0], w) : []; font(g, 32); const b2 = c.body[1] ? wrap(g, c.body[1], w) : [];
-  const after = (many ? 60 + listH(many, px) : 0) + (b1.length ? 56 + b1.length * 52 + b2.length * 44 : 0) + (c.note[0] ? 60 : 0);
-  if (img || ph?.want) { const d = Math.min(story ? 620 : 440, H - bot - 90 - y - after - 80); if (d > 180) { const cx = 540, cy = y + 50 + d / 2; g.save(); g.beginPath(); g.arc(cx, cy, d / 2, 0, Math.PI * 2); g.clip(); cover(g, img, cx - d / 2, cy - d / 2, d, d, ph); g.restore(); y = cy + d / 2 + 10; } }
-  if (many) y = list(g, c.lines, x, y + 60 + px * .3, w, px, "#fff", C.accLight, "rgba(255,255,255,.14)");
-  if (b1.length) { font(g, 38); g.fillStyle = "#e8eef5"; y = lines(g, b1, x, y + 56, 52); if (b2.length) { font(g, 32); g.fillStyle = C.accLight; y = lines(g, b2, x, y + 6, 44); } }
-  if (c.note[0]) { font(g, 32, "it"); g.fillStyle = C.accLight; g.fillText(c.note[0], x, y + 50); }
-  mark(g, x, H - bot, 40, "#fff"); font(g, 24); g.fillStyle = C.accLight; g.textAlign = "right"; g.fillText(PLACE, x + w, H - bot - 4); g.textAlign = "left";
+  const top = story ? 230 : 84, bot = story ? 240 : 84, x = 90, w = 900, avail = H - top - bot - 110;
+  const wantPh = !!(img || ph?.want), base = { w, col: ON_BLUE, tmax: story ? 124 : 104, tmin: 56, tlines: 3, story, listK: .92 };
+  const os = g2 => [{ ...base, grow: g2, only: ["kick", "title", "sub"] }, { ...base, only: ["list", "body", "note"] }];
+  let [hd, tl] = fitBlocks(g, c, os(wantPh ? 1.2 : 1.5), wantPh ? avail - 300 : avail - 50);
+  let d = 0;
+  if (wantPh) { d = Math.min(story ? 620 : 420, avail - hd.h - tl.h - 120);
+   if (d < 220) { [hd, tl] = fitBlocks(g, c, os(1), avail - 340); d = Math.min(story ? 620 : 420, avail - hd.h - tl.h - 120); }
+   if (d < 220) { d = 0; [hd, tl] = fitBlocks(g, c, os(1.5), avail - 50); } }
+  let y = hd.draw(x, top + (d ? Math.max(0, (avail - hd.h - tl.h - d - 120) * .4) : Math.max(0, (avail - 50 - hd.h - tl.h) * .42)));
+  if (d) { const cy = y + 60 + d / 2; g.save(); g.beginPath(); g.arc(540, cy, d / 2, 0, Math.PI * 2); g.clip(); cover(g, img, 540 - d / 2, cy - d / 2, d, d, ph); g.restore(); y = cy + d / 2 + 60; }
+  else y += 50;
+  if (tl.h) tl.draw(x, y);
+  footer(g, x, w, H - bot, "#fff", C.accLight);
  } },
  cornice: { name: "Cornice", draw(g, H, c, img, ph, story) {
   g.fillStyle = "#ecebe5"; g.fillRect(0, 0, 1080, H);
-  const top = story ? 200 : 60, bot = story ? 210 : 60, x = 90, w = 900;
-  const many = c.lines.length, textH = 120 + 200 + (c.title[1] ? 50 : 0) + (many ? 90 : 0) + (c.body[0] ? 60 : 0);
-  const ch = H - top - bot; g.fillStyle = "#fff"; g.fillRect(x - 30, top, w + 60, ch);
-  g.strokeStyle = C.line; g.lineWidth = 2; g.strokeRect(x - 30, top, w + 60, ch);
-  const phH = ch - 60 - textH; cover(g, img, x, top + 30, w, Math.max(phH, 200), ph);
-  let y = top + 30 + Math.max(phH, 200) + 78; spaced(g, c.kick, 540, y, 24, 8, C.acc, "center");
-  const t = fit(g, c.title[0], w, 80, 48, 2, "it"); g.fillStyle = C.ink; y = lines(g, t.lines, 540, y + 30 + t.s, t.s * 1.05, "center");
-  if (c.title[1]) { font(g, 34, "it"); g.fillStyle = C.soft; g.textAlign = "center"; g.fillText(c.title[1], 540, y + 2); g.textAlign = "left"; y += 48; }
-  if (many) { font(g, 34); g.fillStyle = C.ink; y = lines(g, wrap(g, c.lines.map(l => l[0]).join("  ·  "), w), 540, y + 30, 46, "center"); }
-  if (c.body[0]) { font(g, 32); g.fillStyle = C.mute; y = lines(g, wrap(g, c.body[0], w).slice(0, 2), 540, y + 34, 44, "center"); }
-  mark(g, 540, H - bot + 0 - 30 + 0 + 0 - (story ? -110 : -32) - 0, 34, C.acc, "center");
+  const top = story ? 56 : 60, bot = story ? 56 : 60, x = 90, w = 900, ch = H - top - bot;
+  g.fillStyle = "#fff"; g.fillRect(x - 30, top, w + 60, ch); g.strokeStyle = C.line; g.lineWidth = 2; g.strokeRect(x - 30, top, w + 60, ch);
+  // inside the card: photo, words, the name at the foot; in a story the words end above the reply bar
+  const inner = ch - 30 - (story ? 230 : 120), minPh = Math.round(ch * .34);
+  const b = fitBlock(g, c, { w: w - 40, align: "center", col: INK, tmax: 80, tmin: 46, list: "inline", story }, inner - minPh - 70);
+  const phH = inner - b.h - 70;
+  cover(g, img, x, top + 30, w, phH, ph);
+  b.draw(x + 20, top + 30 + phH + 64);
+  mark(g, 540, story ? top + 30 + phH + 64 + b.h + 74 : top + ch - 46, 34, C.acc, "center");
  } },
  diviso: { name: "Diviso", draw(g, H, c, img, ph, story) {
-  const x = 84, w = 912, bot = story ? 240 : 80, many = c.lines.length, px = lpx(many, story) - 6;
-  const t = fit(g, c.title[0], w, 96, 56, 2, "it");
-  font(g, 36); const b1 = c.body[0] ? wrap(g, c.body[0], w) : []; font(g, 30); const b2 = c.body[1] ? wrap(g, c.body[1], w) : [];
-  const textH = 90 + 30 + t.s + t.lines.length * t.s * 1.04 + (c.title[1] ? 50 : 0) + (many ? 56 + listH(many, px) : 0) + (b1.length ? 50 + b1.length * 50 + b2.length * 42 : 0) + (c.note[0] ? 70 : 0) + 40;
-  const split = Math.round(Math.max(H * .3, Math.min(H * .56, H - bot - textH)));
+  const x = 84, w = 912, bot = story ? 240 : 80;
+  const o = { w, col: ON_BLUE, tmax: 96, tmin: 52, story, listK: .88 };
+  const b = fitBlock(g, c, o, H - bot - Math.round(H * .36) - 130);
+  const split = Math.round(Math.max(H * .36, Math.min(H * .64, H - bot - b.h - 130)));
   cover(g, img, 0, 0, 1080, split, ph);
   g.fillStyle = C.acc; g.fillRect(0, split, 1080, H - split);
   if (story) { const gr = g.createLinearGradient(0, 0, 0, 320); gr.addColorStop(0, "rgba(0,0,0,.35)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 1080, 320); }
   mark(g, 84, (story ? 210 : 60) + 40, 46, "#fff");
-  let y = split + 90;
-  spaced(g, c.kick, x, y, 24, 8, C.accLight);
-  font(g, t.s, "it"); g.fillStyle = "#fff"; y = lines(g, t.lines, x, y + 30 + t.s, t.s * 1.04);
-  if (c.title[1]) { font(g, 36, "it"); g.fillStyle = C.accLight; g.fillText(c.title[1], x, y + 4); y += 50; }
-  if (many) y = list(g, c.lines, x, y + 56, w, px, "#fff", C.accLight, "rgba(255,255,255,.14)");
-  if (b1.length) { font(g, 36); g.fillStyle = "#e8eef5"; y = lines(g, b1, x, y + 50, 50); if (b2.length) { font(g, 30); g.fillStyle = C.accLight; y = lines(g, b2, x, y + 4, 42); } }
-  if (c.note[0]) { font(g, 30, "it"); g.fillStyle = C.accLight; g.fillText(c.note[0], x, y + 56); }
+  b.draw(x, split + Math.max(70, (H - bot - split - b.h) * .6));
  } },
  menu: { name: "Menu", draw(g, H, c, img, ph, story) {
   g.fillStyle = C.card; g.fillRect(0, 0, 1080, H);
-  const top = story ? 190 : 56, bot = story ? 200 : 56;
-  g.strokeStyle = C.acc; g.lineWidth = 3; g.strokeRect(56, top, 968, H - top - bot); g.lineWidth = 1.5; g.strokeRect(72, top + 16, 936, H - top - bot - 32);
-  const many = c.lines.length, px = lpx(many, story) - 4;
-  const blockH = 70 + 60 + 150 + (c.title[1] ? 50 : 0) + 80 + (many ? listH(many, px, true) : 0) + (c.body[0] ? 140 : 0) + (c.note[0] ? 70 : 0);
-  let y = Math.max(top + 110, (H - blockH) / 2 + 40);
-  mark(g, 540, y, 50, C.acc, "center"); y += 70; spaced(g, c.kick, 540, y, 22, 9, C.mute, "center");
-  const t = fit(g, c.title[0], 800, 92, 52, 2, "it"); g.fillStyle = C.ink; y = lines(g, t.lines, 540, y + 40 + t.s, t.s * 1.05, "center");
-  if (c.title[1]) { font(g, 36, "it"); g.fillStyle = C.soft; g.textAlign = "center"; g.fillText(c.title[1], 540, y + 4); g.textAlign = "left"; y += 52; }
-  g.fillStyle = C.acc; g.fillRect(500, y + 20, 80, 2); g.beginPath(); g.arc(540, y + 21, 6, 0, Math.PI * 2); g.fill(); y += 80;
-  if (many) y = list(g, c.lines, 140, y + px * .4, 800, px, C.ink, C.soft, null, "center");
-  if (c.body[0]) { font(g, 38, "it"); g.fillStyle = C.mute; y = lines(g, wrap(g, c.body[0], 820), 540, y + 30, 52, "center"); if (c.body[1]) { font(g, 32, "it"); g.fillStyle = C.soft; y = lines(g, wrap(g, c.body[1], 820), 540, y + 6, 44, "center"); } }
-  if (c.note[0]) { font(g, 30); g.fillStyle = C.acc; g.textAlign = "center"; g.fillText(c.note[0], 540, y + 50); g.textAlign = "left"; }
-  font(g, 22); g.fillStyle = C.mute; g.textAlign = "center"; g.fillText(PLACE, 540, H - bot - 50); g.textAlign = "left";
+  const top = 56, bot = 56, fh = H - top - bot, safeT = story ? 200 : 0, safeB = story ? 190 : 0;
+  g.strokeStyle = C.acc; g.lineWidth = 3; g.strokeRect(56, top, 968, fh); g.lineWidth = 1.5; g.strokeRect(72, top + 16, 936, fh - 32);
+  // the name at the head and the address at the foot stay inside the inner frame
+  const room = fh - 32 - 2 * 60 - 120 - 90 - safeT - safeB;
+  const b = fitBlock(g, c, { w: 780, align: "center", col: INK, tmax: 92, tmin: 50, orn: 1, list: "center", story, listK: .92, grow: 1.4 }, room);
+  const y0 = top + 16 + 60 + 120 + safeT + Math.max(0, (room - b.h) / 2);
+  mark(g, 540, y0 - 70, 50, C.acc, "center");
+  b.draw(150, y0);
+  font(g, 22); g.fillStyle = C.mute; g.textAlign = "center"; g.fillText(PLACE, 540, top + fh - 16 - 50 - safeB); g.textAlign = "left";
  } },
  sera: { name: "Sera", draw(g, H, c, img, ph, story) {
   cover(g, img, 0, 0, 1080, H, ph); g.fillStyle = "rgba(10,18,28,.58)"; g.fillRect(0, 0, 1080, H);
-  const many = c.lines.length, px = lpx(many, story) - 4;
-  const blockH = 60 + 200 + (c.title[1] ? 54 : 0) + (many ? listH(many, px, true) + 40 : 0) + (c.body[0] ? 120 : 0);
-  let y = (H - blockH) / 2 + 20; spaced(g, c.kick, 540, y, 24, 9, C.accLight, "center");
-  const t = fit(g, c.title[0], 880, 112, 60, 3, "it"); g.fillStyle = "#fff"; y = lines(g, t.lines, 540, y + 40 + t.s, t.s * 1.04, "center");
-  if (c.title[1]) { font(g, 40, "it"); g.fillStyle = C.accLight; g.textAlign = "center"; g.fillText(c.title[1], 540, y + 6); g.textAlign = "left"; y += 60; }
-  if (many) y = list(g, c.lines, 140, y + 50 + px * .4, 800, px, "#fff", C.accLight, null, "center");
-  if (c.body[0]) { font(g, 38); g.fillStyle = "#e8eef5"; y = lines(g, wrap(g, c.body[0], 860), 540, y + 50, 52, "center"); if (c.body[1]) { font(g, 32); g.fillStyle = C.accLight; lines(g, wrap(g, c.body[1], 860), 540, y + 6, 44, "center"); } }
-  if (c.note[0]) { font(g, 32, "it"); g.fillStyle = C.accLight; g.textAlign = "center"; g.fillText(c.note[0], 540, H - (story ? 330 : 140)); g.textAlign = "left"; }
-  mark(g, 540, H - (story ? 250 : 70), 44, "#fff", "center");
+  const top = story ? 230 : 70, bot = story ? 250 : 70, room = H - top - bot - 140;
+  const b = fitBlock(g, c, { w: 860, align: "center", col: { ...ON_BLUE, body: "#e8eef5" }, tmax: 112, tmin: 56, tlines: 3, list: "center", story, listK: .92, grow: 1.4 }, room);
+  b.draw(110, top + (room - b.h) / 2);
+  mark(g, 540, H - bot, 44, "#fff", "center");
  } },
  biglietto: { name: "Biglietto", draw(g, H, c, img, ph, story) {
   g.fillStyle = C.paper; g.fillRect(0, 0, 1080, H);
-  const top = story ? 240 : 80, bot = story ? 250 : 80, many = c.lines.length;
+  const top = story ? 240 : 80, bot = story ? 250 : 80, avail = H - top - bot - 100 - 60;
   mark(g, 540, top + 30, 40, C.acc, "center");
+  const wantPh = !!(img || ph?.want), o = { w: 860, align: "center", col: INK, tmax: 76, tmin: 44, list: "inline", story, grow: wantPh ? 1.25 : 1.6 };
+  let b = fitBlock(g, c, o, wantPh ? avail - 280 : avail), pw = 0, phH = 0;
+  if (wantPh) { pw = story ? 600 : 440; phH = Math.min(Math.round(pw * (story ? 1.22 : 1.0)), avail - b.h - 80); if (phH < 240) { phH = 0; b = fitBlock(g, c, { ...o, grow: 1.6 }, avail); } }
   let y = top + 100;
-  if (img || ph?.want) { const w = story ? 600 : 420, h = Math.round(w * (story ? 1.22 : 1.05)) - (many > 4 ? 120 : 0); g.fillStyle = "rgba(18,21,24,.08)"; g.fillRect(540 - w / 2 + 14, y + 18, w, h); cover(g, img, 540 - w / 2, y, w, h, ph); y += h + 90; } else y += 120;
-  spaced(g, c.kick, 540, y, 22, 9, C.acc, "center");
-  const t = fit(g, c.title[0], 860, 76, 46, 2, "it"); g.fillStyle = C.ink; y = lines(g, t.lines, 540, y + 30 + t.s, t.s * 1.06, "center");
-  if (c.title[1]) { font(g, 32, "it"); g.fillStyle = C.soft; g.textAlign = "center"; g.fillText(c.title[1], 540, y + 2); g.textAlign = "left"; y += 46; }
-  if (many) { font(g, 32); g.fillStyle = C.ink; y = lines(g, wrap(g, c.lines.map(l => l[0]).join("  ·  "), 860), 540, y + 34, 44, "center"); }
-  if (c.body[0]) { font(g, 32); g.fillStyle = C.mute; lines(g, wrap(g, c.body[0], 860).slice(0, 3), 540, y + 40, 44, "center"); }
+  if (phH) { g.fillStyle = "rgba(18,21,24,.08)"; g.fillRect(540 - pw / 2 + 14, y + 18, pw, phH); cover(g, img, 540 - pw / 2, y, pw, phH, ph); y += phH + 80; }
+  else y += Math.max(40, (avail - b.h) / 2);
+  b.draw(110, y);
   font(g, 22); g.fillStyle = C.mute; g.textAlign = "center"; g.fillText(PLACE, 540, H - bot); g.textAlign = "left";
  } }
 };
-const STYLE_ORDER = ["carta", "foto", "blu", "cornice", "diviso", "menu", "sera", "biglietto"];
+const STYLE_ORDER = ["sera", "carta", "foto", "blu", "cornice", "diviso", "menu", "biglietto"];
 const NEEDS_PHOTO = { foto: 1, sera: 1, diviso: 1, cornice: 1 };
 
 async function draw(cv, p, width) {
@@ -307,13 +315,16 @@ const sxSave = () => save();
 /* ---------- screen ---------- */
 let SURE = "", SCHED = false, DRAG = null, TIMER = 0, CAP_EDITED = false;
 const reviewCount = () => X.posts.filter(p => p.status === "review").length;
-window.sxBadge = reviewCount;
+const nowLocal = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+const isDue = p => p.status === "sched" && p.when <= nowLocal();
+const dueCount = () => X.posts.filter(isDue).length;
+window.sxBadge = reviewCount; window.sxDue = dueCount;
 
 window.rSocial = function () {
  const v = $("#v-social"), rc = reviewCount();
  v.innerHTML = `<div class="sx-top">
    <div class="seg sx-tabs" role="group" aria-label="Sezione">${[["crea", "Crea", "plus-circle"], ["cal", "Calendario", "calendar-dots"], ["lib", '<span class="sx-long">Archivio </span><span>foto</span>', "images"]].map(([k, l, ic]) => `<button data-sx-tab="${k}" aria-pressed="${X.tab === k}"><i class="ph ph-${ic}"></i>${l}${k === "cal" && rc ? `<span class="sx-dot">${rc}</span>` : ""}</button>`).join("")}</div>
-   <span class="sp"></span><span class="sx-ig"><i class="ph ph-instagram-logo"></i><span>Instagram collegato<small>pubblicazione simulata nella bozza</small></span></span></div>
+   </div>
   <div id="sx-body"></div>`;
  ({ crea: X.cur ? rEditor : rPick, cal: rCal, lib: rLib })[X.tab]();
 };
@@ -322,6 +333,7 @@ window.rSocial = function () {
 function rPick() {
  const rc = reviewCount(), last = t => X.posts.filter(p => p.tpl === t && p.status === "pub").sort((a, b) => b.when.localeCompare(a.when))[0];
  $("#sx-body").innerHTML = `
+  ${dueCount() ? `<button class="card sx-alert due" data-sx-tab="cal"><i class="ph ph-instagram-logo"></i><span><b>${dueCount() === 1 ? "Un post da pubblicare adesso" : dueCount() + " post da pubblicare adesso"}</b><small>Un tocco: si apre Instagram con l'immagine pronta.</small></span><i class="ph ph-caret-right"></i></button>` : ""}
   ${rc ? `<button class="card sx-alert" data-sx-tab="cal"><i class="ph ph-seal-check"></i><span><b>${rc === 1 ? "Un post da approvare" : rc + " post da approvare"}</b><small>Preparati da AK Design. Guardateli e approvate con un tocco.</small></span><i class="ph ph-caret-right"></i></button>` : ""}
   <h2 class="sx-h">Cosa volete pubblicare?</h2>
   <div class="sx-tpls">${Object.entries(TPL).map(([k, t]) => { const l = last(k);
@@ -331,7 +343,7 @@ function rPick() {
 /* --- the editor --- */
 function newPost(tpl, photo) {
  const t = TPL[tpl], ph = photo || (t.photo ? library().find(p => p.cat === t.cat) : null);
- X.cur = { id: uid(), tpl, f: t.init(), fmt: tpl === "pescato" || tpl === "avviso" ? "story" : "post", style: tpl === "pescato" ? "carta" : tpl === "avviso" ? "blu" : tpl === "ric" ? "menu" : tpl === "stampa" ? "biglietto" : "cornice", lang: "both",
+ X.cur = { id: uid(), tpl, f: t.init(), fmt: tpl === "pescato" || tpl === "avviso" ? "story" : "post", style: tpl === "avviso" ? "blu" : tpl === "ric" ? "menu" : tpl === "stampa" ? "biglietto" : "sera", lang: "both",
   photo: ph ? { src: ph.src, fx: .5, fy: .5, z: 1 } : null, cap: "", status: "draft", by: "voi" };
  X.cur.cap = caption(X.cur); CAP_EDITED = false; SURE = ""; SCHED = false; X.tab = "crea"; sxSave();
 }
@@ -406,12 +418,12 @@ function formHTML(p) {
 function actHTML(p) {
  if (SCHED) {
   const opts = [["Stasera", 0, "18:00"], ["Domani mattina", 1, "11:00"], ["Domani sera", 1, "18:00"], ["Dopodomani", 2, "12:00"]].filter(o => o[1] > 0 || new Date().getHours() < 17);
-  return `<div class="card sx-sched"><div class="sx-sh"><b>Quando esce?</b><span class="sp"></span><button class="icon-btn" data-sx-schedx aria-label="Chiudi"><i class="ph ph-x"></i></button></div>
+  return `<div class="card sx-sched"><div class="sx-sh"><b>Quando lo pubblicate?</b><span class="sp"></span><button class="icon-btn" data-sx-schedx aria-label="Chiudi"><i class="ph ph-x"></i></button></div>
    <div class="chips">${opts.map(o => `<button type="button" data-sx-when="${at(o[1], o[2])}">${o[0]} · ${o[2]}</button>`).join("")}</div>
    <label class="f">Oppure scegliete giorno e ora<input class="in" type="datetime-local" id="sx-dt" min="${new Date(Date.now() + 6e5).toISOString().slice(0, 16)}"></label>
    <button class="btn pri" data-sx-when="custom"><i class="ph ph-calendar-check"></i>Programma</button></div>`;
  }
- return `<button class="btn pri big" data-sx-pub>${SURE === "pub" ? `<i class="ph ph-check"></i>Tocca ancora: esce subito` : `<i class="ph ph-paper-plane-tilt"></i>Pubblica ora`}</button>
+ return `<button class="btn pri big" data-sx-pub><i class="ph ph-instagram-logo"></i>Pubblica su Instagram</button>
   <button class="btn sec" data-sx-sched aria-label="Programma"><i class="ph ph-calendar-plus"></i><span class="sx-bl">Programma</span></button>
   <button class="btn ghost" data-sx-dl aria-label="Scarica"><i class="ph ph-download-simple"></i><span class="sx-bl">Scarica</span></button>`;
 }
@@ -447,8 +459,9 @@ function whenLabel(w) {
 }
 function rCal() {
  const L = X.posts.slice().sort((a, b) => a.when.localeCompare(b.when));
- const grp = [["review", "Da approvare", "Li prepara AK Design. Escono solo dopo il vostro sì.", L.filter(p => p.status === "review" || p.status === "changes")],
-  ["sched", "In programma", "Escono da soli all'ora scritta.", L.filter(p => p.status === "sched")],
+ const grp = [["due", "Da pubblicare adesso", "Un tocco: si apre Instagram con l'immagine, il testo è già copiato.", L.filter(isDue)],
+  ["review", "Da approvare", "Li prepara AK Design. Si pubblicano solo dopo il vostro sì.", L.filter(p => p.status === "review" || p.status === "changes")],
+  ["sched", "In programma", "All'ora scritta li ritrovate qui sopra, pronti da pubblicare.", L.filter(p => p.status === "sched" && !isDue(p))],
   ["pub", "Pubblicati", "", L.filter(p => p.status === "pub").reverse()]];
  const days = [...Array(14)].map((_, i) => iso(addDays(new Date(), i)));
  $("#sx-body").innerHTML = `
@@ -459,7 +472,7 @@ function rCal() {
    <div class="sx-rows">${ps.map(p => `<button class="card sx-post" data-sx-post="${p.id}"><canvas data-pc="${p.id}"></canvas>
     <span class="sx-pm"><b>${esc(content({ ...p, lang: "it" }).title[0] || TPL[p.tpl].name)}</b><small>${TPL[p.tpl].name} · ${SX_FMT[p.fmt].name} · ${whenLabel(p.when)}</small>
      <small class="by">${p.by === "ak" ? '<i class="ph ph-sparkle"></i>Preparato da AK Design' : '<i class="ph ph-user"></i>Fatto da voi'}</small></span>
-    <span class="pill ${ST_L[p.status][1]}">${ST_L[p.status][0]}</span></button>`).join("")}</div></div>` : "").join("")}`;
+    <span class="pill ${isDue(p) ? "wait" : ST_L[p.status][1]}">${isDue(p) ? "È ora" : ST_L[p.status][0]}</span></button>`).join("")}</div></div>` : "").join("")}`;
  $$("#sx-body canvas[data-pc]").forEach(c => draw(c, X.posts.find(p => p.id === c.dataset.pc), 180));
 }
 function openPost(id) {
@@ -469,20 +482,20 @@ function openPost(id) {
  $("#sheet").innerHTML = `<div class="sh-grab"></div>
   <div class="sh-h"><h3>${TPL[p.tpl].name}</h3><span class="pill ${st[1]}">${st[0]}</span><span class="sp"></span><button class="icon-btn" data-close aria-label="Chiudi"><i class="ph ph-x"></i></button></div>
   <div class="sx-pg"><div class="sx-frame ${p.fmt} small"><canvas id="sx-pcv"></canvas></div>
-   <div class="sx-pi"><p class="sx-meta"><i class="ph ph-clock"></i>${p.status === "pub" ? "Uscito" : "Esce"} ${whenLabel(p.when)} · ${SX_FMT[p.fmt].name}<br><i class="ph ph-${p.by === "ak" ? "sparkle" : "user"}"></i>${p.by === "ak" ? "Preparato da AK Design" : "Fatto da voi"}</p>
+   <div class="sx-pi"><p class="sx-meta"><i class="ph ph-clock"></i>${p.status === "pub" ? "Pubblicato" : "Da pubblicare"} ${whenLabel(p.when)} · ${SX_FMT[p.fmt].name}<br><i class="ph ph-${p.by === "ak" ? "sparkle" : "user"}"></i>${p.by === "ak" ? "Preparato da AK Design" : "Fatto da voi"}</p>
     ${p.note ? `<p class="sx-note"><i class="ph ph-chat-circle-text"></i>Avete chiesto: «${esc(p.note)}»</p>` : ""}
     <div class="sx-capv">${esc(p.cap).replace(/\n/g, "<br>")}</div>
     <div class="sx-pa" id="sx-pa">${postActs(p)}</div></div></div>`;
  draw($("#sx-pcv"), p, 720); openPanel("#sheet"); document.body.classList.add("sheet-open");
 }
 function postActs(p) {
- if (p.status === "review" || p.status === "changes") return `<button class="btn pri big" data-sx-ok="${p.id}"><i class="ph ph-check"></i>Approva: esce ${whenLabel(p.when)}</button>
+ if (p.status === "review" || p.status === "changes") return `<button class="btn pri big" data-sx-ok="${p.id}"><i class="ph ph-check"></i>Approva per ${whenLabel(p.when)}</button>
   <div class="sx-ask"><textarea class="in" id="sx-ask" rows="2" placeholder="Cosa cambiereste? Per esempio: un'altra foto"></textarea><button class="btn sec" data-sx-ask="${p.id}"><i class="ph ph-chat-circle-text"></i>Chiedi una modifica</button></div>
   <button class="btn ghost danger" data-sx-drop="${p.id}">${SURE === "drop" ? "Tocca ancora per scartarlo" : "Scarta"}</button>`;
- if (p.status === "sched") return `<button class="btn pri" data-sx-now="${p.id}">${SURE === "now" ? "Tocca ancora: esce subito" : `<i class="ph ph-paper-plane-tilt"></i>Pubblica adesso`}</button>
+ if (p.status === "sched") return `<button class="btn pri big" data-sx-now="${p.id}"><i class="ph ph-instagram-logo"></i>Pubblica su Instagram</button>
   <button class="btn sec" data-sx-edit="${p.id}"><i class="ph ph-pencil-simple"></i>Modifica</button>
-  <button class="btn ghost danger" data-sx-unsched="${p.id}">${SURE === "uns" ? "Tocca ancora: non esce" : "Togli dal programma"}</button>`;
- return `<button class="btn sec" data-sx-again="${p.id}"><i class="ph ph-copy"></i>Usalo di nuovo</button><button class="btn ghost" data-sx-dlp="${p.id}"><i class="ph ph-download-simple"></i>Scarica l'immagine</button>`;
+  <button class="btn ghost danger" data-sx-unsched="${p.id}">${SURE === "uns" ? "Tocca ancora per toglierlo" : "Togli dal programma"}</button>`;
+ return `<button class="btn sec" data-sx-again="${p.id}"><i class="ph ph-copy"></i>Usalo di nuovo</button><button class="btn ghost" data-sx-share="${p.id}"><i class="ph ph-instagram-logo"></i>Condividi di nuovo</button><button class="btn ghost" data-sx-dlp="${p.id}"><i class="ph ph-download-simple"></i>Scarica l'immagine</button>`;
 }
 
 /* --- photo library --- */
@@ -533,7 +546,52 @@ function libPick() {
  openPanel("#sheet"); document.body.classList.add("sheet-open");
 }
 
-/* --- publishing (simulated in the draft) --- */
+/* --- publishing: the phone's share sheet hands the image to Instagram, the caption goes to the clipboard --- */
+let READY = null; // { p, file } kept for a second tap when the browser wants a fresh one
+async function copyText(t) {
+ try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+ const a = document.createElement("textarea"); a.value = t; a.setAttribute("readonly", ""); a.style.cssText = "position:fixed;opacity:0"; document.body.append(a); a.select();
+ let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); return ok;
+}
+async function makeFile(p) {
+ const c = await draw(document.createElement("canvas"), p, 1080);
+ const b = await new Promise(r => c.toBlob(r, "image/jpeg", .92));
+ return new File([b], `marechiaro-${p.tpl}-${p.fmt}.jpg`, { type: "image/jpeg" });
+}
+async function shareIG(p, done) {
+ const copied = await copyText(p.cap || "");
+ const file = await makeFile(p);
+ READY = { p, file, copied, done };
+ if (navigator.canShare && navigator.canShare({ files: [file] })) {
+  try { await navigator.share({ files: [file] }); return askDone(); }
+  catch (e) { if (e.name === "AbortError") return toast("Non è uscito niente: il post è ancora qui.", "arrow-counter-clockwise"); return guide(true); }
+ }
+ // computer, or a browser without sharing: the image is saved and the steps are shown
+ const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+ guide(false);
+}
+const igSteps = p => p.fmt === "story"
+ ? `<li>In Instagram toccate <b>+</b> e scegliete <b>Storia</b>.</li><li>Prendete l'immagine appena salvata: è già della misura giusta.</li><li>Toccate <b>La tua storia</b>.</li>`
+ : `<li>In Instagram toccate <b>+</b> e scegliete <b>Post</b>.</li><li>Prendete l'immagine appena salvata e andate avanti.</li><li>Nella didascalia tenete premuto e <b>incollate</b>: il testo è già copiato.</li>`;
+function sheetIG(inner) {
+ $("#sheet").setAttribute("aria-label", "Instagram");
+ $("#sheet").innerHTML = `<div class="sh-grab"></div><div class="sh-h"><h3>Su Instagram</h3><span class="sp"></span><button class="icon-btn" data-close aria-label="Chiudi"><i class="ph ph-x"></i></button></div><div class="sx-igs">${inner}</div>`;
+ openPanel("#sheet"); document.body.classList.add("sheet-open");
+}
+function guide(retry) {
+ const { p, copied } = READY;
+ sheetIG(`${retry ? `<p>Tutto pronto. Toccate qui sotto e scegliete <b>Instagram</b> dall'elenco.</p><button class="btn pri big" data-sx-again-share><i class="ph ph-instagram-logo"></i>Apri Instagram</button>`
+  : `<p class="sx-ok"><i class="ph ph-check-circle"></i>Immagine salvata${copied ? ", testo copiato" : ""}.</p><ol>${igSteps(p)}</ol>`}
+  ${copied ? "" : `<p class="sx-mini"><i class="ph ph-info"></i>Il testo da incollare: <button class="btn ghost sm" data-sx-copy>Copialo</button></p>`}
+  <div class="sx-igd"><button class="btn sec" data-sx-done><i class="ph ph-check"></i>Fatto, è uscito</button><button class="btn ghost" data-close>Non ancora</button></div>`);
+}
+function askDone() {
+ const { p, copied } = READY;
+ sheetIG(`<p>${p.fmt === "story" ? "Se avete scelto <b>Storia</b>, l'immagine è già della misura giusta." : `Nella didascalia tenete premuto e <b>incollate</b>${copied ? ": il testo è già copiato" : ""}.`}</p>
+  <p class="sx-q">È uscito su Instagram?</p>
+  <div class="sx-igd"><button class="btn pri big" data-sx-done><i class="ph ph-check"></i>Sì, segnalo come pubblicato</button><button class="btn ghost" data-close>Non ancora</button></div>`);
+}
+/* --- saving --- */
 function finish(p, status, when) {
  const out = { ...JSON.parse(JSON.stringify(p)), id: p.id, status, when };
  X.posts = X.posts.filter(x => x.id !== p.id); X.posts.push(out);
@@ -571,15 +629,19 @@ document.addEventListener("click", e => {
  if (D.sxRecap !== undefined) { CAP_EDITED = false; recap(); rEditor(); return; }
  if (D.sxSched !== undefined) { SCHED = true; SURE = ""; $(".sx-act").innerHTML = actHTML(p); $(".sx-act").scrollIntoView({ block: "nearest", behavior: CALM ? "auto" : "smooth" }); return; }
  if (D.sxSchedx !== undefined) { SCHED = false; $(".sx-act").innerHTML = actHTML(p); return; }
- if (D.sxWhen) { let w = D.sxWhen; if (w === "custom") { w = $("#sx-dt").value; if (!w) { toast("Scegliete giorno e ora.", "warning"); return; } } const name = TPL[p.tpl].name; finish(p, "sched", w); X.tab = "cal"; rSocial(); toast(`${name}: esce ${whenLabel(w)}.`, "calendar-check"); return; }
- if (D.sxPub !== undefined) { if (SURE !== "pub") { SURE = "pub"; $(".sx-act").innerHTML = actHTML(p); return; } const site = p.tpl === "pescato" && p.f.site; const name = TPL[p.tpl].name; finish(p, "pub", new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16)); X.tab = "cal"; rSocial(); toast(`${name} pubblicato su Instagram${site ? " e sul sito" : ""}. (Simulato nella bozza.)`, "instagram-logo"); return; }
+ if (D.sxWhen) { let w = D.sxWhen; if (w === "custom") { w = $("#sx-dt").value; if (!w) { toast("Scegliete giorno e ora.", "warning"); return; } } const name = TPL[p.tpl].name; finish(p, "sched", w); X.tab = "cal"; rSocial(); toast(`${name}: in programma ${whenLabel(w)}. A quell'ora lo trovate pronto nel calendario.`, "calendar-check"); return; }
+ if (D.sxPub !== undefined) { if (!p.cap) p.cap = caption(p); shareIG(p, () => { const site = p.tpl === "pescato" && p.f.site; finish(p, "pub", nowLocal()); X.tab = "cal"; rSocial(); toast(`Segnato come pubblicato${site ? ". Il pescato è aggiornato anche sul sito" : ""}.`, "instagram-logo"); }); return; }
  if (D.sxDl !== undefined) { download(p); return; }
  if (D.sxPost) { openPost(D.sxPost); return; }
  const P = id => X.posts.find(x => x.id === id);
- if (D.sxOk) { const q = P(D.sxOk); q.status = "sched"; q.note = ""; sxSave(); closeAll(); rSocial(); toast(`Approvato: esce ${whenLabel(q.when)}.`, "seal-check"); return; }
+ if (D.sxOk) { const q = P(D.sxOk); q.status = "sched"; q.note = ""; sxSave(); closeAll(); rSocial(); toast(`Approvato: ${whenLabel(q.when)} lo trovate pronto da pubblicare.`, "seal-check"); return; }
  if (D.sxAsk) { const q = P(D.sxAsk), t = $("#sx-ask").value.trim(); if (!t) { $("#sx-ask").focus(); toast("Scrivete cosa cambiereste.", "warning"); return; } q.status = "changes"; q.note = t; sxSave(); closeAll(); rSocial(); toast("Richiesta mandata ad AK Design.", "chat-circle-text"); return; }
  if (D.sxDrop) { if (SURE !== "drop") { SURE = "drop"; $("#sx-pa").innerHTML = postActs(P(D.sxDrop)); return; } X.posts = X.posts.filter(x => x.id !== D.sxDrop); sxSave(); closeAll(); rSocial(); toast("Post scartato.", "trash"); return; }
- if (D.sxNow) { if (SURE !== "now") { SURE = "now"; $("#sx-pa").innerHTML = postActs(P(D.sxNow)); return; } const q = P(D.sxNow); q.status = "pub"; q.when = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16); sxSave(); closeAll(); rSocial(); toast("Pubblicato su Instagram. (Simulato nella bozza.)", "instagram-logo"); return; }
+ if (D.sxNow) { const q = P(D.sxNow); shareIG(q, () => { finish(q, "pub", nowLocal()); rSocial(); toast("Segnato come pubblicato.", "instagram-logo"); }); return; }
+ if (D.sxShare) { shareIG(P(D.sxShare), () => { closeAll(); toast("Fatto.", "instagram-logo"); }); return; }
+ if (D.sxAgainShare !== undefined) { const r = READY; if (!r) return; navigator.share({ files: [r.file] }).then(askDone).catch(e => { if (e.name !== "AbortError") toast("Instagram non si è aperto. Scaricate l'immagine e caricatela da lì.", "warning"); }); return; }
+ if (D.sxCopy !== undefined) { if (READY) copyText(READY.p.cap || "").then(ok => toast(ok ? "Testo copiato." : "Copia non riuscita.", ok ? "copy" : "warning")); return; }
+ if (D.sxDone !== undefined) { const r = READY; READY = null; closeAll(); if (r?.done) r.done(); return; }
  if (D.sxUnsched) { if (SURE !== "uns") { SURE = "uns"; $("#sx-pa").innerHTML = postActs(P(D.sxUnsched)); return; } const q = P(D.sxUnsched); X.posts = X.posts.filter(x => x !== q); X.cur = { ...q, status: "draft" }; X.tab = "crea"; CAP_EDITED = true; sxSave(); closeAll(); rSocial(); toast("Tolto dal programma: lo trovate qui da modificare.", "arrow-counter-clockwise"); return; }
  if (D.sxEdit) { const q = P(D.sxEdit); X.posts = X.posts.filter(x => x !== q); X.cur = { ...q, status: "draft" }; X.tab = "crea"; CAP_EDITED = true; sxSave(); closeAll(); rSocial(); return; }
  if (D.sxAgain) { const q = P(D.sxAgain); X.cur = { ...JSON.parse(JSON.stringify(q)), id: uid(), status: "draft", by: "voi" }; X.tab = "crea"; CAP_EDITED = false; X.cur.cap = caption(X.cur); sxSave(); closeAll(); rSocial(); return; }
