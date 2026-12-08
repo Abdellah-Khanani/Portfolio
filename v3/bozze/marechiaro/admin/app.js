@@ -550,7 +550,7 @@ function rFish() {
 // the first one shown is the big clipping on the site, the others go in the list below it.
 // Every text has an Italian and a German version: the site shows the one the guest is reading in.
 // A photo of the page can fill the form: it goes to our reader (ai/worker.js), is read and thrown away.
-const AI_URL = "";
+const AI_URL = "https://marechiaro-ai.wafcon.workers.dev";
 const ART_IMGS = ["05", "18", "02", "08", "15", "01", "07", "16"];
 const ART_EMPTY = () => ({ id: uid(), on: true, mag: "", issue: "", date: "", page: "", t: "", tde: "", sub: "", subde: "", p: "", pde: "", body: "", bodyde: "", q: "", qde: "", img: "05", url: "" });
 let ART = null, ART_NEW = false, ART_LANG = "it", ART_BUSY = false;
@@ -618,7 +618,7 @@ function rArts() {
      <div class="card-b" style="display:grid;gap:14px">
       <label class="ar-read ${ART_BUSY ? "busy" : ""}"><input type="file" accept="image/*" id="ar-photo" aria-label="Foto dell'articolo" ${ART_BUSY ? "disabled" : ""}>
        <i class="ph ${ART_BUSY ? "ph-circle-notch" : "ph-camera"}"></i><span><b>${ART_BUSY ? "Sto leggendo l'articolo…" : "Fotografate la pagina dell'articolo"}</b>
-       <small>${ART_BUSY ? "Ci vogliono pochi secondi." : "Compilo io i campi, in italiano e in tedesco. La foto non va sul sito."}</small></span></label>
+       <small>${ART_BUSY ? "Di solito qualche secondo, a volte fino a un minuto." : "Compilo io i campi, in italiano e in tedesco. La foto non va sul sito."}</small></span></label>
       <div class="grid2">${fld("mag", "Giornale o rivista", 'placeholder="Alto Adige"')}${fld("issue", "Rubrica o speciale", 'placeholder="Speciale Bolzano"', "Facoltativo")}</div>
       ${two("t", "Titolo dell'articolo", "Il titolo come è stampato")}
       ${two("sub", "Sottotitolo", "", "Facoltativo")}
