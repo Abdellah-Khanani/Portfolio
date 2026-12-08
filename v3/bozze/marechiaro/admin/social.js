@@ -313,7 +313,7 @@ const photoById = id => library().find(p => p.id === id);
 const sxSave = () => save();
 
 /* ---------- screen ---------- */
-let SURE = "", SCHED = false, DRAG = null, TIMER = 0, CAP_EDITED = false;
+let DAY = "", PLAN_DAY = "", SURE = "", SCHED = false, DRAG = null, TIMER = 0, CAP_EDITED = false;
 const reviewCount = () => X.posts.filter(p => p.status === "review").length;
 const nowLocal = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
 const isDue = p => p.status === "sched" && p.when <= nowLocal();
@@ -336,11 +336,15 @@ function rPick() {
   ${dueCount() ? `<button class="card sx-alert due" data-sx-tab="cal"><i class="ph ph-instagram-logo"></i><span><b>${dueCount() === 1 ? "Un post da pubblicare adesso" : dueCount() + " post da pubblicare adesso"}</b><small>Un tocco: si apre Instagram con l'immagine pronta.</small></span><i class="ph ph-caret-right"></i></button>` : ""}
   ${rc ? `<button class="card sx-alert" data-sx-tab="cal"><i class="ph ph-seal-check"></i><span><b>${rc === 1 ? "Un post da approvare" : rc + " post da approvare"}</b><small>Preparati da AK Design. Guardateli e approvate con un tocco.</small></span><i class="ph ph-caret-right"></i></button>` : ""}
   <h2 class="sx-h">Cosa volete pubblicare?</h2>
+  ${PLAN_DAY ? `<p class="sx-for"><i class="ph ph-calendar-check"></i>Per ${PLAN_DAY === TODAY ? "oggi" : dIt(PLAN_DAY)}<button class="icon-btn" data-sx-planx aria-label="Togli il giorno"><i class="ph ph-x"></i></button></p>` : ""}
   <div class="sx-tpls">${Object.entries(TPL).map(([k, t]) => { const l = last(k);
    return `<button class="card sx-tpl ${k === "pescato" ? "big" : ""}" data-sx-new="${k}"><i class="ph ph-${t.icon}"></i><b>${t.name}</b><small>${t.hint}</small>${l ? `<em>Ultimo: ${whenLabel(l.when)}</em>` : ""}</button>`; }).join("")}</div>`;
 }
 
 /* --- the editor --- */
+// from the Articoli screen: a post about that article, ready to style
+const artF = a => ({ title: a.t, mag: a.mag, page: a.page ? "p. " + a.page : "" });
+window.sxFromArt = a => { newPost("stampa"); Object.assign(X.cur.f, artF(a)); X.cur.cap = caption(X.cur); sxSave(); rSocial(); };
 function newPost(tpl, photo) {
  const t = TPL[tpl], ph = photo || (t.photo ? library().find(p => p.cat === t.cat) : null);
  X.cur = { id: uid(), tpl, f: t.init(), fmt: tpl === "pescato" || tpl === "avviso" ? "story" : "post", style: tpl === "avviso" ? "blu" : tpl === "ric" ? "menu" : tpl === "stampa" ? "biglietto" : "sera", lang: "both",
@@ -402,7 +406,8 @@ function formHTML(p) {
    <div class="sx-opts">${RIC.map((r, i) => `<button type="button" data-sx-pick="${i}" aria-pressed="${f.pick === i}"><b>${r[0]}</b><small>${r[2]}</small></button>`).join("")}</div>
    <div class="grid2"><label class="f">Una frase<input class="in" data-sx-f="bi" value="${esc(f.bi)}"></label><label class="f">Auf Deutsch<input class="in" data-sx-f="bd" value="${esc(f.bd)}"></label></div></div>`;
  } else if (T === "stampa") {
-  body = `<div class="card sx-sec"><div class="sx-sh"><b>L'articolo</b></div>
+  body = `<div class="card sx-sec"><div class="sx-sh"><b>L'articolo</b>${S.arts?.length ? "<small>Sceglietelo tra quelli del sito o scrivetelo</small>" : ""}</div>
+   ${S.arts?.length ? `<div class="chips">${S.arts.map(a => `<button data-sx-art="${a.id}" aria-pressed="${f.title === a.t}">${esc(a.t)}</button>`).join("")}</div>` : ""}
    <label class="f">Titolo dell'articolo<input class="in" data-sx-f="title" value="${esc(f.title)}"></label>
    <div class="grid2"><label class="f">Giornale o rivista<input class="in" data-sx-f="mag" value="${esc(f.mag)}"></label><label class="f">Pagina<input class="in" data-sx-f="page" value="${esc(f.page)}"></label></div></div>`;
  }
@@ -417,10 +422,12 @@ function formHTML(p) {
 }
 function actHTML(p) {
  if (SCHED) {
-  const opts = [["Stasera", 0, "18:00"], ["Domani mattina", 1, "11:00"], ["Domani sera", 1, "18:00"], ["Dopodomani", 2, "12:00"]].filter(o => o[1] > 0 || new Date().getHours() < 17);
+  const pd = p.planDay && p.planDay > TODAY ? Math.round((new Date(p.planDay + "T12:00") - new Date(TODAY + "T12:00")) / 864e5) : -1;
+  const opts = [...(pd > 2 ? [[`${dayName(p.planDay, { weekday: "long", day: "numeric" })} mattina`, pd, "11:00"], [`${dayName(p.planDay, { weekday: "long", day: "numeric" })} sera`, pd, "18:00"]] : []),
+   ["Stasera", 0, "18:00"], ["Domani mattina", 1, "11:00"], ["Domani sera", 1, "18:00"], ["Dopodomani", 2, "12:00"]].filter(o => o[1] > 0 || new Date().getHours() < 17);
   return `<div class="card sx-sched"><div class="sx-sh"><b>Quando lo pubblicate?</b><span class="sp"></span><button class="icon-btn" data-sx-schedx aria-label="Chiudi"><i class="ph ph-x"></i></button></div>
    <div class="chips">${opts.map(o => `<button type="button" data-sx-when="${at(o[1], o[2])}">${o[0]} · ${o[2]}</button>`).join("")}</div>
-   <label class="f">Oppure scegliete giorno e ora<input class="in" type="datetime-local" id="sx-dt" min="${new Date(Date.now() + 6e5).toISOString().slice(0, 16)}"></label>
+   <label class="f">Oppure scegliete giorno e ora<input class="in" type="datetime-local" id="sx-dt" min="${new Date(Date.now() + 6e5).toISOString().slice(0, 16)}" value="${p.planDay && p.planDay > TODAY ? p.planDay + "T18:00" : ""}"></label>
    <button class="btn pri" data-sx-when="custom"><i class="ph ph-calendar-check"></i>Programma</button></div>`;
  }
  return `<button class="btn pri big" data-sx-pub><i class="ph ph-instagram-logo"></i>Pubblica su Instagram</button>
@@ -466,8 +473,14 @@ function rCal() {
  const days = [...Array(14)].map((_, i) => iso(addDays(new Date(), i)));
  $("#sx-body").innerHTML = `
   <div class="card sx-week"><div class="card-h"><h2>Le prossime due settimane</h2><span class="sp"></span><button class="btn sec sm" data-sx-tab="crea"><i class="ph ph-plus"></i>Nuovo post</button></div>
-   <div class="sx-days">${days.map(d => { const ps = X.posts.filter(p => p.when.slice(0, 10) === d && p.status !== "pub");
-    return `<div class="sx-day ${d === TODAY ? "now" : ""}"><small>${d === TODAY ? "Oggi" : dayName(d)}</small><b class="num">${+d.slice(8)}</b><span>${ps.map(p => `<i class="${ST_L[p.status][1]}" title="${TPL[p.tpl].name}"></i>`).join("")}</span></div>`; }).join("")}</div></div>
+   <div class="sx-days" role="group" aria-label="Giorni">${days.map(d => { const ps = X.posts.filter(p => p.when.slice(0, 10) === d);
+    return `<button class="sx-day ${d === TODAY ? "now" : ""}" data-sx-day="${d}" aria-pressed="${d === DAY}"><small>${d === TODAY ? "Oggi" : dayName(d)}</small><b class="num">${+d.slice(8)}</b><span>${ps.slice(0, 3).map(p => `<i class="${ST_L[p.status][1]}"></i>`).join("")}</span></button>`; }).join("")}</div>
+   ${DAY ? (() => { const ps = L.filter(p => p.when.slice(0, 10) === DAY);
+    return `<div class="sx-dayv"><div class="sx-dh"><b>${DAY === TODAY ? "Oggi, " : ""}${dIt(DAY)}</b><span class="sp"></span><button class="btn pri sm" data-sx-newday="${DAY}"><i class="ph ph-plus"></i>Un post per questo giorno</button></div>
+     ${ps.length ? `<div class="sx-rows">${ps.map(p => `<button class="card sx-post" data-sx-post="${p.id}"><canvas data-pc="${p.id}"></canvas>
+    <span class="sx-pm"><b>${esc(content({ ...p, lang: "it" }).title[0] || TPL[p.tpl].name)}</b><small>${TPL[p.tpl].name} · ${SX_FMT[p.fmt].name} · ${whenLabel(p.when)}</small>
+     <small class="by">${p.by === "ak" ? '<i class="ph ph-sparkle"></i>Preparato da AK Design' : '<i class="ph ph-user"></i>Fatto da voi'}</small></span>
+    <span class="pill ${isDue(p) ? "wait" : ST_L[p.status][1]}">${isDue(p) ? "È ora" : ST_L[p.status][0]}</span></button>`).join("")}</div>` : `<p class="sx-mini"><i class="ph ph-calendar-blank"></i>Niente per questo giorno.</p>`}</div>`; })() : `<p class="sx-tip">Toccate un giorno per vedere i post o prepararne uno.</p>`}</div>
   ${grp.map(([k, h, sub, ps]) => ps.length ? `<div class="sx-grp"><div class="sx-gh"><h3>${h}</h3><em>${ps.length}</em><small>${sub}</small></div>
    <div class="sx-rows">${ps.map(p => `<button class="card sx-post" data-sx-post="${p.id}"><canvas data-pc="${p.id}"></canvas>
     <span class="sx-pm"><b>${esc(content({ ...p, lang: "it" }).title[0] || TPL[p.tpl].name)}</b><small>${TPL[p.tpl].name} · ${SX_FMT[p.fmt].name} · ${whenLabel(p.when)}</small>
@@ -597,7 +610,7 @@ function finish(p, status, when) {
  X.posts = X.posts.filter(x => x.id !== p.id); X.posts.push(out);
  if (p.tpl === "pescato" && p.f.site && status === "pub") {
   const L = [...p.f.fish.map(n => FISH.find(x => x[0] === n) || [n, n]), ...p.f.extra.filter(x => x[0])];
-  Object.assign(S.fish, { on: true, img: p.photo?.src || S.fish.img, sample: false, t: "Il pescato di oggi", tde: "Der Fang des Tages", p: joinIt(L.map(x => x[0])) + ".", pde: joinDe(L.map(x => x[1])) + "." });
+  Object.assign(S.fish, { on: true, at: TODAY, img: p.photo?.src || S.fish.img, sample: false, t: "Il pescato di oggi", tde: "Der Fang des Tages", p: joinIt(L.map(x => x[0])) + ".", pde: joinDe(L.map(x => x[1])) + "." });
  }
  X.cur = null; SURE = ""; SCHED = false; sxSave();
 }
@@ -612,7 +625,11 @@ document.addEventListener("click", e => {
  const D = b.dataset, p = X.cur, inSx = b.closest("#v-social, #sheet");
  if (!inSx) return;
  if (D.sxTab) { X.tab = D.sxTab; if (D.sxTab === "crea") { /* keep the draft */ } sxSave(); rSocial(); enter($("#v-social")); return; }
- if (D.sxNew) { newPost(D.sxNew); rSocial(); return; }
+ if (D.sxNew) { newPost(D.sxNew); if (PLAN_DAY) { X.cur.planDay = PLAN_DAY; PLAN_DAY = ""; } rSocial(); return; }
+ if (D.sxArt) { const a = S.arts.find(x => x.id === D.sxArt); if (a) { Object.assign(p.f, artF(a)); p.cap = caption(p); rSocial(); } return; }
+ if (D.sxDay) { DAY = DAY === D.sxDay ? "" : D.sxDay; rCal(); return; }
+ if (D.sxNewday) { PLAN_DAY = D.sxNewday; X.cur = null; X.tab = "crea"; sxSave(); rSocial(); toast(`Scegliete cosa preparare per ${PLAN_DAY === TODAY ? "oggi" : dIt(PLAN_DAY)}.`, "calendar-check"); return; }
+ if (D.sxPlanx !== undefined) { PLAN_DAY = ""; rSocial(); return; }
  if (D.sxBack !== undefined) { X.cur = null; sxSave(); rSocial(); return; }
  if (D.sxFmt) { p.fmt = D.sxFmt; sxSave(); rEditor(); return; }
  if (D.sxStyle) { p.style = D.sxStyle; $$("#sx-body [data-sx-style]").forEach(x => x.setAttribute("aria-pressed", x === b)); const l = b.closest(".sx-sec").querySelector(".sx-sh small"); if (l) l.textContent = `${STYLES[p.style].name} · toccate per cambiarlo`; sxSave(); paint(); return; }

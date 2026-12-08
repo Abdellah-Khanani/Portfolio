@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Playfair+Display:ital@0;1&family=Questrial&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
-<link rel="stylesheet" href="panel.css?v=1">
-<link rel="stylesheet" href="social.css?v=7">
+<link rel="stylesheet" href="panel.css?v=3">
+<link rel="stylesheet" href="social.css?v=8">
 </head>
 <body>
 <div class="login" id="login">
@@ -50,6 +50,7 @@
    <section class="view" data-view="req" id="v-req"></section>
    <section class="view" data-view="fish" id="v-fish"></section>
    <section class="view" data-view="social" id="v-social"></section>
+   <section class="view" data-view="arts" id="v-arts"></section>
    <section class="view" data-view="hours" id="v-hours"></section>
    <section class="view" data-view="account" id="v-account"></section>
   </div>
@@ -64,7 +65,7 @@
 <button class="fab" id="fab"><i class="ph ph-plus"></i><span>Nuova prenotazione</span></button>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
-<script type="module" src="auth.js?v=27"></script>
+<script type="module" src="auth.js?v=30"></script>
 <!-- Umami, tagged per draft so each one has its own counter. Skipped inside the tablet frame, which would count the panel twice;
      data-domains keeps localhost out. -->
 <script>if (window.top === window) { const u = document.createElement("script"); u.defer = true; u.src = "https://cloud.umami.is/script.js"; Object.assign(u.dataset, { websiteId: "a5f40550-e9eb-4055-88af-d4f7bbf08a78", domains: "ak-design.it", tag: "bozza-marechiaro" }); document.head.append(u); }</script>

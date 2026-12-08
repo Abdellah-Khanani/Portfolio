@@ -66,7 +66,10 @@ body:has(#v-social.on) .fab{display:none}
 /* calendar */
 .sx-week{margin-bottom:22px}
 .sx-days{display:grid;grid-template-columns:repeat(14,minmax(46px,1fr));gap:6px;padding:14px 16px 16px;overflow-x:auto;scrollbar-width:none}
-.sx-day{display:grid;justify-items:center;gap:3px;padding:8px 0;border-radius:12px}
+.sx-day{display:grid;justify-items:center;gap:3px;padding:8px 0;border-radius:12px;border:1.5px solid transparent;background:none;font:inherit;color:inherit;cursor:pointer;min-height:64px;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s}
+.sx-day:active{transform:scale(.96)}
+.sx-day[aria-pressed=true]{border-color:var(--acc);background:var(--surf)}
+.sx-day i.ok{background:var(--ok)}
 .sx-day small{font-size:11px;color:var(--mute);font-weight:600;text-transform:capitalize}.sx-day b{font-size:17px}
 .sx-day span{display:flex;gap:3px;min-height:8px}.sx-day i{width:8px;height:8px;border-radius:50%;background:var(--in)}
 .sx-day i.wait{background:var(--wait)}.sx-day i.no{background:var(--no)}
@@ -142,3 +145,11 @@ body:has(#v-social.on) .fab{display:none}
 .sx-igd .btn{height:52px}
 .sx-igd .btn.big{flex:1 1 260px}
 .sx-alert.due>.ph:first-child{color:var(--acc)}
+
+/* the day you tapped */
+.sx-tip{margin:0;padding:0 18px 16px;font-size:13px;color:var(--mute)}
+.sx-dayv{border-top:1px solid var(--line);padding:14px 16px 16px;display:grid;gap:12px}
+.sx-dh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sx-dh b{font-size:16px;text-transform:capitalize}
+.sx-dayv .sx-mini{margin:0}
+.sx-for{display:flex;align-items:center;gap:10px;margin:-6px 0 16px;padding:8px 8px 8px 14px;border-radius:999px;background:var(--acc-soft);color:var(--acc);font-weight:600;width:fit-content;text-transform:none}
+.sx-for .icon-btn{width:32px;height:32px;background:none;border:0}

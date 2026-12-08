@@ -1,6 +1,6 @@
 /* Marechiaro Social: opens even with a weak signal. Network first, the last copy when offline. */
-const CACHE = "mc-social-v9";
-const SHELL = ["./", "./solo.js?v=5", "./solo.css?v=2", "../admin/panel.css?v=1", "../admin/social.css?v=7", "../admin/app.js?v=30", "../admin/social.js?v=12", "./icon-192.png"];
+const CACHE = "mc-social-v12";
+const SHELL = ["./", "./solo.js?v=7", "./solo.css?v=2", "../admin/panel.css?v=3", "../admin/social.css?v=8", "../admin/app.js?v=32", "../admin/social.js?v=14", "./icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {

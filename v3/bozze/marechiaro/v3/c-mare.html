@@ -111,6 +111,15 @@ section{position:relative}
 .sign{font-family:var(--disp);letter-spacing:.14em;text-transform:uppercase;font-size:15px;color:var(--acc);margin-top:26px}
 @media(min-width:900px){.storia{grid-template-columns:5fr 6fr;gap:7vw}}
 
+/* today's catch, from the panel */
+.fish-now{margin-top:40px;display:grid;grid-template-columns:minmax(0,1fr);background:var(--card);border-radius:22px;overflow:hidden}
+.fn-im{aspect-ratio:4/3;background:var(--bg2) center/cover}
+.fn-tx{padding:clamp(24px,3vw,44px);display:grid;gap:12px;align-content:center}
+.fn-tx small{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--acc)}
+.fn-tx h3{font-size:clamp(28px,3vw,42px);margin:0}
+.fn-tx p{margin:0;color:var(--mute);max-width:52ch}
+.fn-pr{font-size:14px}
+@media(min-width:900px){.fish-now{grid-template-columns:5fr 6fr}.fn-im{aspect-ratio:auto;min-height:320px}}
 /* pesce + numbers bento */
 .big90{font-family:var(--disp);font-size:clamp(120px,21vw,340px);line-height:.8;color:var(--acc);letter-spacing:-.02em;margin-left:-.05em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pesce-g{display:grid;gap:40px;align-items:end}
@@ -399,6 +408,7 @@ body.past .fab{opacity:1;transform:none;pointer-events:auto}
     <div class="tile" data-up><b data-i="st3b">Legna</b><span data-i="st3"></span></div>
     <div class="tile" data-up><b data-i="st4b">Mar - Dom</b><span data-i="st4"></span></div>
    </div>
+   <div class="fish-now" id="fish-now" hidden></div>
   </div>
  </section>
 
@@ -543,6 +553,7 @@ body.past .fab{opacity:1;transform:none;pointer-events:auto}
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="live.js?v=5"></script>
 <script src="motion.js?v=13"></script>
 <script>
 // C-only motion: the wordmark letters rise after the loader, the hero picture opens up as you scroll

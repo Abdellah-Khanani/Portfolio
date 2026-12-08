@@ -10,6 +10,14 @@ const dayName = (s, o = { weekday: "short" }) => new Date(s + "T12:00").toLocale
 const longDate = s => new Date(s + "T12:00").toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
 const isMon = s => new Date(s + "T12:00").getDay() === 1;
 const uid = () => Math.random().toString(36).slice(2, 9);
+// the article already on the site, as the first one in the panel
+const ARTS_SEED = () => [{ id: "a1", on: true, mag: "PIÙ Salute&Benessere", issue: "Speciale Trentino Alto Adige", date: "", page: "59",
+ t: "Pesce fresco a Bolzano", tde: "Frischer Fisch in Bozen", sub: "Il Ristorante Marechiaro e la famiglia D'Elia", subde: "Das Restaurant Marechiaro und die Familie D'Elia",
+ p: "Un ritratto del ristorante e della famiglia D'Elia: il pesce che arriva ogni giorno dal mercato ittico di Milano, la cucina leggera del Sud e l'accoglienza in sala.",
+ pde: "Ein Porträt des Restaurants und der Familie D'Elia: Fisch, der täglich vom Fischmarkt in Mailand kommt, die leichte Küche des Südens und die Gastfreundschaft im Saal.",
+ body: "Nel cuore di Bolzano, il Ristorante Marechiaro porta in tavola il mare del Sud. La famiglia D'Elia viene da Napoli e fa ristorazione da generazioni: oggi in sala ci sono Alessandro e Giuseppe, che accolgono gli ospiti come a casa. Il pesce arriva ogni giorno dal mercato ittico di Milano e la cucina lo tratta con mano leggera, perché resti il sapore del mare. Preparazioni semplici, materia prima scelta con cura e un servizio attento: è la formula di un locale piccolo ed elegante, che a Bolzano ha trovato il suo pubblico. Accanto al pesce, la pizza dal forno a legna e i piatti di terra per chi preferisce.",
+ bodyde: "Im Herzen von Bozen bringt das Restaurant Marechiaro das Meer des Südens auf den Tisch. Die Familie D'Elia stammt aus Neapel und ist seit Generationen in der Gastronomie tätig: Heute empfangen Alessandro und Giuseppe die Gäste im Saal wie zu Hause. Der Fisch kommt täglich vom Fischmarkt in Mailand, und die Küche behandelt ihn mit leichter Hand, damit der Geschmack des Meeres bleibt. Einfache Zubereitungen, sorgfältig ausgewählte Zutaten und aufmerksamer Service: Das ist die Formel eines kleinen, eleganten Lokals, das in Bozen sein Publikum gefunden hat. Neben dem Fisch gibt es Pizza aus dem Holzofen und Gerichte vom Land.",
+ q: "Chi lo conosce lo sa. E ci torna.", qde: "Wer es kennt, weiß es. Und kommt wieder.", img: "05", url: "" }];
 const initials = n => n.split(" ").map(p => p[0]).slice(0, 2).join("").toUpperCase();
 const TODAY = iso(new Date());
 // the service the overview talks about: today, or the next open day when today is a Monday
@@ -72,6 +80,7 @@ function demo() {
  return {
   tables, res, menu,
   fish: { on: true, img: "../web/18.jpg", sample: true, t: "", tde: "", p: "", pde: "", price: "" },
+  arts: ARTS_SEED(),
   week: [1, 2, 3, 4, 5, 6, 0].map(d => ({ d, open: d !== 1, l: ["12:00", "14:00"], c: ["18:00", "24:00"] })),
   closures: [],
   rules: { online: true, maxOnline: 7, days: 14, notice: 2, cap: 24 },
@@ -90,6 +99,8 @@ else S = MC.state;
 if (!S || !S.res) S = demo();
 if (!S.ui) S.ui = demo().ui;
 if (!S.closures) S.closures = [];
+if (!Array.isArray(S.arts)) S.arts = ARTS_SEED();
+S.arts.forEach(a => { if (a.id === "a1" && !a.body) Object.assign(a, { ...ARTS_SEED()[0], on: a.on }); });
 S.ui.day = S.ui.day < TODAY ? FOCUS : S.ui.day;
 const save = () => {
  const out = { ...S, fish: { ...S.fish, img: S.fish.img.startsWith("data:") ? "../web/18.jpg" : S.fish.img } };
@@ -111,7 +122,7 @@ function toast(msg, icon = "check-circle", undo) {
 // the "sala" role sees the service only; site and settings are for administrators
 const VIEWS = [
  ["home", "Home", "house", "Home"], ["serv", "Servizio", "fork-knife", "Servizio"], ["req", "Richieste", "tray", "Richieste"],
- ...(ADMIN ? [["h", "Impostazioni"], ["social", "Social", "instagram-logo", "Social"], ["hours", "Orari e regole", "clock", "Orari"], ["account", "Account", "users-three", "Account"]] : [])
+ ...(ADMIN ? [["h", "Impostazioni"], ["social", "Social", "instagram-logo", "Social"], ["arts", "Articoli", "newspaper", "Articoli"], ["hours", "Orari e regole", "clock", "Orari"], ["account", "Account", "users-three", "Account"]] : [])
 ];
 const pendingCount = () => S.res.filter(r => r.status === "pending" && r.date >= TODAY).length;
 function renderNav() {
@@ -130,7 +141,7 @@ function go(v) {
  renderNav(); render();
  $(".main").scrollTo({ top: 0 }); enter($(".view.on"));
 }
-function render() { ({ home: rHome, serv: rServ, req: rReq, fish: rFish, social: () => window.rSocial && rSocial(), hours: rHours, account: rAccount })[S.ui.view](); }
+function render() { ({ home: rHome, serv: rServ, req: rReq, fish: rFish, social: () => window.rSocial && rSocial(), arts: rArts, hours: rHours, account: rAccount })[S.ui.view](); }
 function refresh() { save(); renderNav(); render(); if (FLASH) setTimeout(() => { FLASH = ""; }, 50); }
 
 /* ---------- shared bits ---------- */
@@ -532,7 +543,125 @@ function rFish() {
  ["#f-t", "#f-p"].forEach(s => $(s).oninput = live);
  $("#f-img").onchange = e => { const file = e.target.files[0]; if (!file) return; const rd = new FileReader(); rd.onload = () => { f.img = rd.result; f.sample = false; $(".drop").style.backgroundImage = `url(${rd.result})`; $("#f-prev-img").style.backgroundImage = `url(${rd.result})`; }; rd.readAsDataURL(file); };
  $("#f-on").onchange = e => { f.on = e.target.checked; save(); toast(f.on ? "Il pescato è visibile sul sito." : "Il pescato è nascosto dal sito.", f.on ? "eye" : "eye-slash"); };
- $("#f-save").onclick = () => { Object.assign(f, { t: $("#f-t").value, tde: $("#f-tde").value, p: $("#f-p").value, pde: $("#f-pde").value, price: $("#f-price").value }); save(); toast("Pubblicato. Il sito mostra il pescato di oggi.", "paper-plane-tilt"); };
+ $("#f-save").onclick = () => { Object.assign(f, { at: TODAY, t: $("#f-t").value, tde: $("#f-tde").value, p: $("#f-p").value, pde: $("#f-pde").value, price: $("#f-price").value }); save(); toast("Pubblicato. Il sito mostra il pescato di oggi.", "paper-plane-tilt"); };
+}
+
+/* ---------- articles: what the press wrote about you, on the site under "Articoli" ---------- */
+// the first one shown is the big clipping on the site, the others go in the list below it.
+// Every text has an Italian and a German version: the site shows the one the guest is reading in.
+// A photo of the page can fill the form: it goes to our reader (ai/worker.js), is read and thrown away.
+const AI_URL = "";
+const ART_IMGS = ["05", "18", "02", "08", "15", "01", "07", "16"];
+const ART_EMPTY = () => ({ id: uid(), on: true, mag: "", issue: "", date: "", page: "", t: "", tde: "", sub: "", subde: "", p: "", pde: "", body: "", bodyde: "", q: "", qde: "", img: "05", url: "" });
+let ART = null, ART_NEW = false, ART_LANG = "it", ART_BUSY = false;
+const artWhen = d => d ? new Date(d + "-15T12:00").toLocaleDateString(ART_LANG === "de" ? "de-DE" : "it-IT", { month: "long", year: "numeric" }) : "";
+const artSize = t => (t || "").length > 42 ? "s2" : (t || "").length > 24 ? "s1" : "";
+const L2 = (a, k) => ART_LANG === "de" && a[k + "de"] ? a[k + "de"] : a[k];
+function artClip(a) {
+ const ws = (a.issue || "").split(" "), body = L2(a, "body") || L2(a, "p");
+ return `<div class="ar-clip" aria-hidden="true"><div class="ar-ch">${a.issue ? `<b>${esc(ws[0])}</b> ${esc(ws.slice(1).join(" "))}` : ""}</div>
+  <p class="ar-ct ${artSize(L2(a, "t"))}">${esc(L2(a, "t")) || "Titolo"}</p>${a.sub ? `<p class="ar-cs">${esc(L2(a, "sub"))}</p>` : ""}
+  <div class="ar-cc"><img src="../web/${esc(a.img || "05")}.jpg" alt="">${body ? `<p>${esc(body)}</p>` : `<i></i>`}${a.q ? `<blockquote>«${esc(L2(a, "q"))}»</blockquote>` : ""}</div>
+  <div class="ar-cf"><span>${esc(a.mag) || "Giornale"}</span><span>${esc(a.page)}</span></div></div>`;
+}
+function artPrev(a) {
+ if (!a) return `<div class="card"><div class="card-b"><p class="mute" style="margin:0">Nessun articolo visibile: sul sito la sezione non compare.</p></div></div>`;
+ return `<div class="ar-site">${artClip(a)}<div class="ar-stx"><small>${esc([a.mag, a.issue, artWhen(a.date)].filter(Boolean).join(" · "))}</small><h4>${esc(L2(a, "t")) || "Titolo dell'articolo"}</h4>
+  <p>${esc(L2(a, "p")) || "Qui va il riassunto con parole vostre."}</p>${a.q ? `<blockquote>«${esc(L2(a, "q"))}»</blockquote>` : ""}${a.url ? `<span class="ar-lk">${ART_LANG === "de" ? "Den Artikel lesen" : "Leggi l'articolo"} <i class="ph ph-arrow-up-right"></i></span>` : ""}</div></div>`;
+}
+// the photo, made smaller in the browser (faster to send, no location data), then read
+function artShrink(file) {
+ return new Promise((ok, ko) => {
+  const im = new Image(), u = URL.createObjectURL(file);
+  im.onload = () => { const k = Math.min(1, 1800 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+   c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", .86).split(",")[1]); };
+  im.onerror = () => { URL.revokeObjectURL(u); ko(new Error("img")); }; im.src = u;
+ });
+}
+async function artRead(file) {
+ if (!AI_URL) return toast("La lettura dalla foto si attiva appena colleghiamo il vostro account. Intanto scrivete i campi a mano.", "info");
+ ART_BUSY = true; rArts();
+ try {
+  const image = await artShrink(file);
+  const r = await fetch(AI_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image, mime: "image/jpeg" }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || r.status);
+  const map = { mag: "mag", issue: "issue", date: "date", page: "page", t: "title_it", tde: "title_de", sub: "sub_it", subde: "sub_de", p: "summary_it", pde: "summary_de", body: "body_it", bodyde: "body_de", q: "quote_it", qde: "quote_de" };
+  for (const [k, v] of Object.entries(map)) if (d[v]) ART[k] = d[v];
+  ART_BUSY = false; rArts();
+  toast(d.about === false ? "Letto, ma non sembra un articolo sul ristorante. Controllate bene prima di salvare." : "Letto. Controllate i campi, in italiano e in tedesco, poi salvate.", d.about === false ? "warning" : "sparkle");
+ } catch (e) {
+  ART_BUSY = false; rArts();
+  toast(String(e.message) === "nokey" ? "La lettura non è ancora attiva. Scrivete i campi a mano." : "Non sono riuscito a leggere la foto. Provate con una foto più dritta e luminosa, o scrivete a mano.", "warning");
+ }
+}
+function rArts() {
+ const A = S.arts, top = A.find(a => a.on);
+ const fld = (k, label, extra = "", hint = "") => `<label class="f">${label}${hint ? ` <small>${hint}</small>` : ""}<input class="in" data-ar-f="${k}" value="${esc(ART[k])}" ${extra}></label>`;
+ const two = (k, label, ph = "", hint = "") => `<div class="grid2">${fld(k, label, ph ? `placeholder="${ph}"` : "", hint)}${fld(k + "de", "Auf Deutsch", "", hint ? "Facoltativo" : "")}</div>`;
+ const area = (k, label, hint, rows = 3) => `<div class="grid2"><label class="f">${label} <small>${hint}</small><textarea class="in" rows="${rows}" data-ar-f="${k}">${esc(ART[k])}</textarea></label>
+  <label class="f">Auf Deutsch <small>Vuoto, resta in italiano</small><textarea class="in" rows="${rows}" data-ar-f="${k}de">${esc(ART[k + "de"])}</textarea></label></div>`;
+ $("#v-arts").innerHTML = `
+  <div class="fish-g ar-g">
+   <div style="display:grid;gap:16px;min-width:0">
+    <div class="card"><div class="card-h"><h2>Articoli sul sito</h2><span class="sp"></span><button class="btn pri sm" data-ar-new><i class="ph ph-plus"></i>Aggiungi</button></div>
+     <div class="card-b ar-list">
+      ${A.length ? A.map((a, i) => `<div class="ar-row ${ART && ART.id === a.id ? "sel" : ""} ${a.on ? "" : "off"}">
+       <button class="ar-pick" data-ar-edit="${a.id}"><span class="ar-mini ${artSize(a.t)}"><b>${esc(a.t)}</b></span><span class="ar-rt"><b>${esc(a.t) || "Senza titolo"}</b>
+        <small>${a === top ? '<em>In evidenza</em>' : ""}${esc([a.mag, artWhen(a.date)].filter(Boolean).join(" · "))}${a.on ? "" : " · nascosto"}</small></span></button>
+       <span class="ar-ord"><button class="icon-btn" data-ar-mv="${i}" data-d="-1" aria-label="Sposta su" ${i ? "" : "disabled"}><i class="ph ph-arrow-up"></i></button><button class="icon-btn" data-ar-mv="${i}" data-d="1" aria-label="Sposta giù" ${i < A.length - 1 ? "" : "disabled"}><i class="ph ph-arrow-down"></i></button></span>
+       <label class="sw" title="Mostra sul sito"><input type="checkbox" data-ar-on="${a.id}" ${a.on ? "checked" : ""} aria-label="Mostra sul sito"><span></span></label></div>`).join("")
+       : `<p class="mute" style="margin:0">Ancora nessun articolo. Aggiungete il primo: sul sito comparirà come ritaglio di giornale.</p>`}
+      ${A.length > 1 ? `<p class="mute ar-tip"><i class="ph ph-info"></i> Il primo visibile è quello grande sul sito, gli altri vanno nell'elenco sotto. Con le frecce cambiate l'ordine.</p>` : ""}
+     </div></div>
+    ${ART ? `<div class="card" id="ar-ed"><div class="card-h"><h2>${ART_NEW ? "Nuovo articolo" : "Modifica articolo"}</h2><span class="sp"></span><button class="icon-btn" data-ar-close aria-label="Chiudi"><i class="ph ph-x"></i></button></div>
+     <div class="card-b" style="display:grid;gap:14px">
+      <label class="ar-read ${ART_BUSY ? "busy" : ""}"><input type="file" accept="image/*" id="ar-photo" aria-label="Foto dell'articolo" ${ART_BUSY ? "disabled" : ""}>
+       <i class="ph ${ART_BUSY ? "ph-circle-notch" : "ph-camera"}"></i><span><b>${ART_BUSY ? "Sto leggendo l'articolo…" : "Fotografate la pagina dell'articolo"}</b>
+       <small>${ART_BUSY ? "Ci vogliono pochi secondi." : "Compilo io i campi, in italiano e in tedesco. La foto non va sul sito."}</small></span></label>
+      <div class="grid2">${fld("mag", "Giornale o rivista", 'placeholder="Alto Adige"')}${fld("issue", "Rubrica o speciale", 'placeholder="Speciale Bolzano"', "Facoltativo")}</div>
+      ${two("t", "Titolo dell'articolo", "Il titolo come è stampato")}
+      ${two("sub", "Sottotitolo", "", "Facoltativo")}
+      <div class="grid2">${fld("date", "Uscito", 'type="month"', "Mese e anno")}${fld("page", "Pagina", 'inputmode="numeric"', "Facoltativo")}</div>
+      ${area("p", "Di cosa parla", "Due o tre righe, sotto il titolo")}
+      ${area("body", "Testo del ritaglio", "Facoltativo: piccolo, dentro il ritaglio", 5)}
+      ${two("q", "Una frase dall'articolo", "Esce tra virgolette", "Facoltativa")}
+      <div class="f">Foto nel ritaglio <small>Una delle vostre</small><div class="ar-imgs" role="group" aria-label="Foto nel ritaglio">${ART_IMGS.map(n => `<button type="button" data-ar-img="${n}" aria-pressed="${ART.img === n}" aria-label="Foto ${n}" style="background-image:url('../web/${n}.jpg')"></button>`).join("")}</div></div>
+      ${fld("url", "Link all'articolo", 'type="url" inputmode="url" placeholder="https://"', "Se è anche online")}
+      <div class="ar-act">${ART_NEW ? "" : `<button class="btn sec" data-ar-del><i class="ph ph-trash"></i>Elimina</button><button class="btn sec" data-ar-story><i class="ph ph-instagram-logo"></i>Fanne un post</button>`}<span class="sp"></span>
+       <button class="btn pri" data-ar-save><i class="ph ph-paper-plane-tilt"></i>${ART_NEW ? "Aggiungi al sito" : "Salva sul sito"}</button></div>
+     </div></div>` : ""}
+   </div>
+   <div class="ar-side"><div class="prev-l"><span>${ART ? "Come apparirà sul sito" : "Sul sito, in evidenza"}</span>
+    <span class="seg" role="group" aria-label="Lingua"><button data-ar-lang="it" aria-pressed="${ART_LANG === "it"}">IT</button><button data-ar-lang="de" aria-pressed="${ART_LANG === "de"}">DE</button></span></div><div id="ar-prev">${artPrev(ART || top)}</div></div>
+  </div>`;
+ const v = $("#v-arts");
+ v.oninput = e => { const k = e.target.dataset.arF; if (!k || !ART) return; ART[k] = e.target.value; $("#ar-prev").innerHTML = artPrev(ART); };
+ v.onchange = e => {
+  if (e.target.id === "ar-photo") { const f = e.target.files[0]; if (f) artRead(f); return; }
+  const id = e.target.dataset.arOn; if (!id) return; const a = A.find(x => x.id === id); a.on = e.target.checked; save(); rArts(); toast(a.on ? "L'articolo è di nuovo sul sito." : "Articolo nascosto dal sito. Lo potete rimettere quando volete.", a.on ? "eye" : "eye-slash");
+ };
+ v.onclick = e => {
+  const b = e.target.closest("button"); if (!b) return; const D = b.dataset;
+  if (D.arLang) { ART_LANG = D.arLang; rArts(); return; }
+  if (D.arImg) { ART.img = D.arImg; $$("[data-ar-img]").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#ar-prev").innerHTML = artPrev(ART); return; }
+  if (D.arNew !== undefined) { ART = ART_EMPTY(); ART_NEW = true; rArts(); $("#ar-ed").scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
+  if (D.arEdit) { const a = A.find(x => x.id === D.arEdit); if (ART && ART.id === a.id) { ART = null; rArts(); return; } ART = { ...ART_EMPTY(), ...a }; ART_NEW = false; rArts(); $("#ar-ed").scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
+  if (D.arClose !== undefined) { ART = null; rArts(); return; }
+  if (D.arMv) { const i = +D.arMv, j = i + +D.d; [A[i], A[j]] = [A[j], A[i]]; save(); rArts(); return; }
+  if (D.arSave !== undefined) {
+   Object.keys(ART).forEach(k => { if (typeof ART[k] === "string") ART[k] = ART[k].trim(); });
+   if (!ART.mag) { toast("Scrivete il nome del giornale o della rivista.", "warning"); return $('#ar-ed [data-ar-f="mag"]').focus(); }
+   if (!ART.t) { toast("Scrivete il titolo dell'articolo.", "warning"); return $('#ar-ed [data-ar-f="t"]').focus(); }
+   if (ART.url && !/^https?:\/\//i.test(ART.url)) ART.url = "https://" + ART.url;
+   const i = A.findIndex(x => x.id === ART.id);
+   if (i < 0) A.unshift(ART); else A[i] = ART;
+   const isNew = ART_NEW; ART = null; ART_NEW = false; save(); rArts();
+   toast(isNew ? "Aggiunto. Sul sito è il primo, in evidenza." : "Salvato. Il sito mostra l'articolo aggiornato.", "paper-plane-tilt"); return;
+  }
+  if (D.arDel !== undefined) { const i = A.findIndex(x => x.id === ART.id); if (i < 0) return; const [gone] = A.splice(i, 1); ART = null; save(); rArts(); toast("Articolo eliminato.", "trash", () => { A.splice(i, 0, gone); save(); rArts(); }); return; }
+  if (D.arStory !== undefined) { const a = A.find(x => x.id === ART.id) || ART; ART = null; go("social"); window.sxFromArt && sxFromArt(a); return; }
+ };
 }
 
 /* ---------- hours and rules ---------- */

@@ -288,7 +288,7 @@ html:not(.mo) .mq-track{animation:mq 30s linear infinite}
 .stampa-h{margin-bottom:56px}.stampa-h .caps{display:block;margin-bottom:26px}
 .art{display:grid;gap:40px;border-top:1px solid var(--line);padding-top:40px}
 /* the clipping, set again as a magazine page: header, title, standfirst, two columns of grey lines, page number */
-.clip{max-width:420px;width:100%;aspect-ratio:3/4;background:#fbfaf5;padding:34px 30px;box-shadow:0 30px 60px -30px rgba(18,21,24,.35),0 0 0 1px var(--line);display:flex;flex-direction:column;gap:14px;transform:rotate(-1.5deg)}
+.clip{container-type:inline-size;max-width:420px;width:100%;aspect-ratio:3/4;background:#fbfaf5;padding:34px 30px;box-shadow:0 30px 60px -30px rgba(18,21,24,.35),0 0 0 1px var(--line);display:flex;flex-direction:column;gap:14px;transform:rotate(-1.5deg)}
 .clip-h{display:flex;justify-content:flex-end;gap:6px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:8px}
 .clip-h b{font-weight:400;color:var(--ink)}
 .clip-t{font:400 clamp(30px,3vw,40px)/1 var(--serif);color:var(--acc);text-transform:uppercase;letter-spacing:.01em;margin:6px 0 0}
@@ -302,6 +302,70 @@ html:not(.mo) .mq-track{animation:mq 30s linear infinite}
 .art p{color:var(--mute);max-width:46ch;margin:0}
 .art blockquote{margin:32px 0 0;font:italic 400 clamp(24px,2.2vw,32px)/1.3 var(--serif);color:var(--acc)}
 @media(min-width:900px){.art{grid-template-columns:4fr 7fr;gap:7vw;align-items:center}}
+.clip-t.s1{font-size:clamp(24px,2.3vw,31px)}.clip-t.s2{font-size:clamp(19px,1.8vw,24px);line-height:1.08}
+.clip-t{overflow-wrap:anywhere}.clip-s{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.art-t>small span{display:inline}
+.art-l{display:inline-block;margin-top:28px;color:var(--acc);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:3px;font-size:15px}
+/* the other articles: one line each, they open */
+.ar-more{margin-top:64px;border-top:1px solid var(--line)}
+.ar{border-bottom:1px solid var(--line)}
+.ar summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px 24px;align-items:center;padding:24px 0}
+.ar summary::-webkit-details-marker{display:none}
+.ar summary small{grid-column:1;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--acc)}
+.ar summary b{grid-column:1;font:400 clamp(22px,2vw,30px)/1.2 var(--serif)}
+.ar summary i{grid-column:2;grid-row:1/3;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;position:relative;transition:transform .4s var(--ease),background .3s}
+.ar summary i::before,.ar summary i::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:1px;background:var(--ink);transform:translate(-50%,-50%)}
+.ar summary i::after{transform:translate(-50%,-50%) rotate(90deg);transition:transform .4s var(--ease)}
+.ar[open] summary i::after{transform:translate(-50%,-50%) rotate(0)}
+.ar summary:hover i{background:var(--acc-soft)}
+.ar-b{padding:0 68px 30px 0;max-width:72ch}.ar-b p{margin:0;color:var(--mute)}
+.ar-b blockquote{margin:20px 0 0;font:italic 400 clamp(20px,1.7vw,24px)/1.35 var(--serif);color:var(--acc)}
+.ar-b .art-l{margin-top:18px}
+.ar-x{display:none}
+.ar-all{margin-top:28px;background:none;border:1px solid var(--line);border-radius:999px;padding:14px 26px;font:inherit;color:var(--ink);cursor:pointer}
+.ar-all:hover{border-color:var(--acc);color:var(--acc)}
+/* today's catch, from the panel */
+.fish-now{margin-top:72px;display:grid;grid-template-columns:minmax(0,1fr);background:var(--paper);border:1px solid var(--line)}
+.fn-im{aspect-ratio:4/3;background:#e9e9e3 center/cover}
+.fn-tx{padding:clamp(26px,3vw,48px);display:grid;gap:14px;align-content:center}
+.fn-tx small{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--acc)}
+.fn-tx h3{font-size:clamp(30px,3vw,44px);font-style:italic}
+.fn-tx p{margin:0;color:var(--mute);max-width:52ch}
+.fn-pr{font-size:14px;color:var(--ink)}
+@media(min-width:900px){.fish-now{grid-template-columns:5fr 6fr}.fn-im{aspect-ratio:auto;min-height:340px}}
+/* the clipping filled: our photo, the text in our words, the quote */
+.clip-c{display:block;columns:2;column-gap:5cqw;column-fill:auto;min-height:0;font:400 3.2cqw/1.45 var(--serif);color:#2a2f35;text-align:justify;hyphens:auto}
+.clip-c img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin:0 0 2.4cqw}
+.clip-c p{margin:0;max-width:none;color:inherit}.clip-c p::first-letter{float:left;font-size:2.6em;line-height:.85;color:var(--acc);margin:.06em .1em 0 0}
+.clip-c blockquote{break-inside:avoid;margin:3cqw 0 0;padding-top:2cqw;border-top:1px solid var(--acc);font:italic 400 1.3em/1.25 var(--serif);color:var(--acc);text-align:left}
+.clip-c>i{display:block;height:60cqw;background:repeating-linear-gradient(to bottom,rgba(18,21,24,.16) 0 2px,transparent 2px 9px)}
+/* the clipping is a button: tap it and it comes out of the page */
+.clip-open{all:unset;display:block;max-width:420px;width:100%;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+.clip-open .clip{transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
+.clip-open:hover .clip{transform:rotate(-.6deg) translateY(-8px);box-shadow:0 50px 80px -34px rgba(18,21,24,.45),0 0 0 1px var(--line)}
+.clip-open:focus-visible{outline:2px solid var(--acc);outline-offset:10px}
+.ar-ls{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline}
+.clip-see{background:none;border:0;border-bottom:1px solid currentColor;font:inherit;cursor:pointer}
+.clip-ov{position:fixed;inset:0;z-index:1000;display:grid;place-items:center}
+.clip-bg{cursor:zoom-out}
+.clip-ov[hidden]{display:none}
+.clip-bg{position:absolute;inset:0;background:rgba(18,21,24,.5);-webkit-backdrop-filter:blur(14px) saturate(.85);backdrop-filter:blur(14px) saturate(.85)}
+.clip-stage{position:relative}
+/* in the big view the page grows to its full length and the text is read at a normal size; it scrolls inside if long */
+.clip-big{--w:min(92vw,780px);width:var(--w);max-width:none;aspect-ratio:auto;max-height:calc(100svh - 120px);overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--w)*.07) calc(var(--w)*.065);gap:calc(var(--w)*.028);transform:none;will-change:transform;cursor:auto}
+.clip-big>*{flex-shrink:0}
+.clip-big .clip-s{display:block;-webkit-line-clamp:none;overflow:visible}
+.clip-big .clip-c{flex:none;columns:2;column-fill:balance;overflow:visible;font-size:clamp(15px,calc(var(--w)*.024),18px);line-height:1.62;color:#2a2f35}
+.clip-big .clip-c blockquote{font-size:1.3em}
+.clip-big .clip-c>i{height:240px}
+@media(max-width:600px){.clip-ov{place-items:end center;padding-bottom:max(14px,env(safe-area-inset-bottom))}.clip-big{max-height:calc(100svh - 100px)}.clip-big .clip-c{columns:1}.clip-big .clip-c img{aspect-ratio:16/10}}
+.clip-big .clip-h{font-size:calc(var(--w)*.024);padding-bottom:calc(var(--w)*.018)}
+.clip-big .clip-t{font-size:calc(var(--w)*.092)}.clip-big .clip-t.s1{font-size:calc(var(--w)*.074)}.clip-big .clip-t.s2{font-size:calc(var(--w)*.057)}
+.clip-big .clip-s{font-size:calc(var(--w)*.036)}.clip-big .clip-f{font-size:calc(var(--w)*.024)}
+.clip-x{position:fixed;top:max(18px,env(safe-area-inset-top));right:18px;width:52px;height:52px;border-radius:50%;border:0;background:#fbfbf9;cursor:pointer;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
+.clip-x span::before,.clip-x span::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:1.5px;background:var(--ink);transform:translate(-50%,-50%) rotate(45deg)}
+.clip-x span::after{transform:translate(-50%,-50%) rotate(-45deg)}
+html.clip-lock{overflow:hidden}
 .mich{text-align:center}
 .mich h2{font-style:italic}
 .mich p{margin:26px auto 0;max-width:40ch}
@@ -502,6 +566,7 @@ body.past .fab{opacity:1;transform:none;pointer-events:auto}
     <div data-up><b data-i="st3b">Legna</b><span data-i="st3"></span></div>
     <div data-up><b data-i="st4b">Mar - Dom</b><span data-i="st4"></span></div>
    </div>
+   <div class="fish-now" id="fish-now" hidden></div>
   </div>
  </section>
 
@@ -598,21 +663,7 @@ body.past .fab{opacity:1;transform:none;pointer-events:auto}
  <section class="pad" id="stampa" style="padding-top:0">
   <div class="w">
    <div class="stampa-h"><span class="caps" data-up data-i="stampa_k">Dicono di noi</span><h2 data-split data-i="stampa_h">Articoli</h2></div>
-   <article class="art" data-up>
-    <div class="clip" aria-hidden="true">
-     <div class="clip-h"><b>Speciale</b> Trentino Alto Adige</div>
-     <p class="clip-t">Pesce fresco a Bolzano</p>
-     <p class="clip-s">Il Ristorante Marechiaro e la famiglia D'Elia</p>
-     <div class="clip-c"><i></i><i></i></div>
-     <div class="clip-f"><span>PIÙ Salute&amp;Benessere</span><span>59</span></div>
-    </div>
-    <div class="art-t">
-     <small>PIÙ Salute&amp;Benessere · Speciale Trentino Alto Adige</small>
-     <h3>Pesce fresco a Bolzano</h3>
-     <p data-i="art1_p"></p>
-     <blockquote>«Chi lo conosce lo sa. E ci torna.»</blockquote>
-    </div>
-   </article>
+   <div id="arts"></div>
   </div>
  </section>
 
@@ -671,6 +722,7 @@ body.past .fab{opacity:1;transform:none;pointer-events:auto}
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="live.js?v=5"></script>
 <script src="motion.js?v=13"></script>
 <script>
 // the overlay picture follows the hovered link
