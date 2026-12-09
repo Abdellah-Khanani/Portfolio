@@ -6,7 +6,7 @@ import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, w
 import { FB } from "./firebase-config.js";
 
 const q = new URLSearchParams(location.search);
-const boot = mc => { window.MC = mc; document.getElementById("login")?.remove(); const s = document.createElement("script"); s.src = "app.js?v=34"; s.onload = () => { const x = document.createElement("script"); x.src = "social.js?v=14"; document.body.append(x); }; document.body.append(s); };
+const boot = mc => { window.MC = mc; document.getElementById("login")?.remove(); const s = document.createElement("script"); s.src = "app.js?v=35"; s.onload = () => { const x = document.createElement("script"); x.src = "social.js?v=14"; document.body.append(x); }; document.body.append(s); };
 if (q.has("demo") || window.top !== window || !FB.apiKey) { boot({ demo: true }); }
 else start();
 

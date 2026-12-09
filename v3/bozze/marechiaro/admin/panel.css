@@ -608,7 +608,7 @@ button{-webkit-user-select:none;user-select:none}
  .tables{grid-template-columns:repeat(3,1fr)}
  .wrow{grid-template-columns:1fr auto;gap:8px}.wrow .range{grid-column:1/-1}
  .grid2,.facts{grid-template-columns:1fr}
- .toasts{left:12px;right:12px;bottom:90px}.toast{min-width:0;max-width:none}
+ .toasts{left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom));transform:none;justify-items:stretch}.toast{min-width:0;max-width:none}
  .dish-row{grid-template-columns:1fr auto;gap:8px 12px}.dish-row .grip{display:none}.dish-row .price{grid-column:1}.dish-row>.acts{grid-column:2;grid-row:1/3}
 }
 

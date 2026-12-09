@@ -583,7 +583,8 @@ async function artRead(file) {
  ART_BUSY = true; rArts();
  try {
   const image = await artShrink(file);
-  const r = await fetch(AI_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image, mime: "image/jpeg" }) });
+  const ac = new AbortController(), stop = setTimeout(() => ac.abort(), 100e3);
+  const r = await fetch(AI_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image, mime: "image/jpeg" }), signal: ac.signal }).finally(() => clearTimeout(stop));
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || r.status);
   const map = { mag: "mag", issue: "issue", date: "date", page: "page", t: "title_it", tde: "title_de", sub: "sub_it", subde: "sub_de", p: "summary_it", pde: "summary_de", body: "body_it", bodyde: "body_de", q: "quote_it", qde: "quote_de" };
@@ -592,7 +593,10 @@ async function artRead(file) {
   toast(d.about === false ? "Letto, ma non sembra un articolo sul ristorante. Controllate bene prima di salvare." : "Letto. Controllate i campi, in italiano e in tedesco, poi salvate.", d.about === false ? "warning" : "sparkle");
  } catch (e) {
   ART_BUSY = false; rArts();
-  toast(String(e.message) === "nokey" ? "La lettura non è ancora attiva. Scrivete i campi a mano." : "Non sono riuscito a leggere la foto. Provate con una foto più dritta e luminosa, o scrivete a mano.", "warning");
+  const m = e.name === "AbortError" ? "slow" : String(e.message);
+  toast(m === "nokey" ? "La lettura non è ancora attiva. Scrivete i campi a mano."
+   : m === "busy" || m === "slow" || m === "upstream" || m === "Failed to fetch" || m === "Load failed" ? "Il servizio di lettura è molto occupato in questo momento. Riprovate tra qualche minuto: la foto va bene."
+   : "Non sono riuscito a leggere la foto. Provate con una foto più dritta e luminosa, o scrivete a mano.", "warning");
  }
 }
 function rArts() {

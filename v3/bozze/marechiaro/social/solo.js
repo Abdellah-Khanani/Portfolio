@@ -61,7 +61,7 @@
   P.classList.remove("on"); document.body.classList.add("unlocked");
   if (booted) return; booted = true;
   window.MC = { demo: true, solo: true };
-  const s = document.createElement("script"); s.src = "../admin/app.js?v=34";
+  const s = document.createElement("script"); s.src = "../admin/app.js?v=35";
   s.onload = () => { const x = document.createElement("script"); x.src = "../admin/social.js?v=14"; document.body.append(x); };
   document.body.append(s);
  }
