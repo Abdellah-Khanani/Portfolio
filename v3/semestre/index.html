@@ -238,7 +238,7 @@ const pack=d=>({a:d.a||{},checked:!!d.checked,flip:d.flip||{},pos:d.pos||0});
 if(LOCAL){
  const K="sf-local-v1";
  try{docs=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
- store={start(){onUser()},save(){try{localStorage.setItem(K,JSON.stringify(docs))}catch(e){}}};
+ store={start(){onUser()},mark(){},save(){try{localStorage.setItem(K,JSON.stringify(docs))}catch(e){}}};
 }else{
  const B="https://www.gstatic.com/firebasejs/10.12.2/";
  const [{initializeApp},{getAuth,signInAnonymously,onAuthStateChanged},{getFirestore,collection,doc,setDoc,onSnapshot,query,where,serverTimestamp}]=
@@ -250,16 +250,21 @@ if(LOCAL){
    onAuthStateChanged(auth,u=>{
     if(!u||started)return;started=true;
     onSnapshot(query(collection(db,"risposte"),where("appello","==",APP.id)),snap=>{
+     const changed=[];
      snap.docChanges().forEach(ch=>{
-      if(busy[ch.doc.id]||dirty[ch.doc.id])return;
-      if(ch.type==="removed")delete docs[ch.doc.id];else docs[ch.doc.id]=pack(ch.doc.data());
+      const id=ch.doc.id;
+      // modifiche ancora da salvare o in volo su questo telefono: vince la versione locale
+      if(busy[id]||dirty[id]||ch.doc.metadata.hasPendingWrites)return;
+      if(ch.type==="removed")delete docs[id];else docs[id]=pack(ch.doc.data());
+      changed.push(id);
      });
-     remote();
+     if(changed.length)remote(changed);
     },e=>{$("#lerr").textContent="Non riesco a leggere le risposte ("+e.code+")."});
    });
    signInAnonymously(auth).catch(e=>{$("#lerr").textContent="Connessione al database non riuscita ("+e.code+")."});
    onUser();
   },
+  mark(k){dirty[k]=true},
   async save(k){
    if(busy[k]){dirty[k]=true;return}
    busy[k]=true;setSync("Salvataggio…");
@@ -278,7 +283,7 @@ const D=(p=prof.id,s=cur)=>(docs[key(p,s)]=docs[key(p,s)]||{a:{},checked:false,f
 const answered=d=>Object.values(d.a).filter(v=>v!==""&&v!==undefined&&v!==null).length;
 function save(){const k=key(prof.id,cur),s=S(),d=docs[k],g=grade(s,d);
  d.meta={appello:APP.id,appelloName:APP.name||APP.id,profile:prof.id,profileName:prof.name,subject:s.id,subjectName:s.name,n:s.qs.length,answered:answered(d),ok:g.ok,ko:g.ko,nil:g.nil,pts:g.pts,
-  det:s.qs.map((q,i)=>{const v=d.a[i],e=v===undefined||v===""||v===null;return{t:q.text,k:q.type,m:e?"":q.type==="mc"?(q.options[v]??""):String(v),c:q.type==="mc"?q.options[q.answer]:q.accept[0],r:result(q,d,i)}})};clearTimeout(saveT[k]);saveT[k]=setTimeout(()=>store.save(k),LOCAL?0:600)}
+  det:s.qs.map((q,i)=>{const v=d.a[i],e=v===undefined||v===""||v===null;return{t:q.text,k:q.type,m:e?"":q.type==="mc"?(q.options[v]??""):String(v),c:q.type==="mc"?q.options[q.answer]:q.accept[0],r:result(q,d,i)}})};store.mark(k);clearTimeout(saveT[k]);saveT[k]=setTimeout(()=>store.save(k),LOCAL?0:600)}
 function setSync(t){$("#sync").textContent=t}
 
 function show(id){
@@ -291,11 +296,12 @@ function onUser(){
  const h=location.hash.slice(1);
  if(PROFILES.some(p=>p.id===h))pickProfile(h);else goWho();
 }
-function remote(){
+function remote(changed){
+ const mine=prof&&cur&&changed.includes(key(prof.id,cur));
  if(screen==="s-who")renderWho();
  else if(screen==="s-subj")renderSubj();
- else if(screen==="s-res")renderRes(false);
- else if(screen==="s-quiz"&&!typing)renderQ(0);
+ else if(screen==="s-res"&&mine)renderRes(false);
+ else if(screen==="s-quiz"&&mine&&!typing)renderQ(0);
 }
 
 /* ---------- regolamento: +1 giusta, 0 non data, −0,1 sbagliata; ≥18 superata; 31 = 30 e lode ---------- */
