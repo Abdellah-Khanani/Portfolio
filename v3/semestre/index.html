@@ -68,6 +68,7 @@ h1{font-size:clamp(34px,7vw,52px);line-height:1.02;margin:0 0 10px;font-weight:9
 
 /* profili */
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid2>:last-child:nth-child(odd){grid-column:1/-1}
 .pcard{position:relative;text-align:left;border:0;border-radius:24px;padding:20px;background:var(--card);cursor:pointer;overflow:hidden;min-height:190px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);animation:pop .55s cubic-bezier(.2,.9,.3,1.3) backwards;transition:transform .18s}
 .pcard:hover{transform:translateY(-3px)}.pcard:active{transform:scale(.97)}
 .pcard::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 100% 0,var(--c) 0,transparent 60%);opacity:.28}
@@ -235,7 +236,8 @@ const PROFILES=[
  {id:"giulia",name:"Giulia",c:"#ff3d7f",heart:true},
  {id:"dea",name:"Dea",c:"#00a89a"},
  {id:"stefano",name:"Stefano",c:"#0a5cff"},
- {id:"nicole",name:"Nicole",c:"#ff8a00"}
+ {id:"nicole",name:"Nicole",c:"#ff8a00"},
+ {id:"andrea",name:"Andrea",c:"#8a3ffc"}
 ];
 const ALL=window.SUBJECTS||[];
 const EXAMS=ALL.filter(s=>s.id!=="prova");
