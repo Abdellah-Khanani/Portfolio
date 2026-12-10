@@ -341,7 +341,10 @@ window.SUBJECTS = [
   "accept": [
    "III",
    "3",
+   "tre",
+   "terza",
    "RNA polimerasi III",
+   "RNA polimerasi tre",
    "pol III"
   ]
  }

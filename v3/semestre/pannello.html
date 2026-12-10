@@ -108,8 +108,22 @@ const fmt=n=>(Math.round(n*10)/10).toFixed(1).replace(".",",").replace(",0","");
 const vote=(p,n)=>n===31&&p>=31?"30L":fmt(p);
 let rows=[],sel=null,last=null;
 
+/* Ricalcola i voti dell'appello in corso con le risposte giuste attuali di domande.js,
+   così una correzione della chiave aggiorna subito anche le prove già consegnate. */
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\s.,;:'"()]+/g," ").trim();
+const KEY=Object.fromEntries((window.SUBJECTS||[]).map(s=>[s.id,s]));
+function regrade(r){
+ const s=KEY[r.subject];
+ if(!s||!r.a||r.appello!==(window.APPELLO||{}).id||!s.qs.length||s.qs.length!==r.n)return r;
+ const flip=r.flip||{};let ok=0,ko=0,nil=0;
+ const det=s.qs.map((q,i)=>{const v=r.a[i],e=v===undefined||v===""||v===null;let x=0;
+  if(!e){x=q.type==="mc"?(v===q.answer?1:-1):(q.accept.some(y=>norm(y)===norm(v))?1:-1);if(q.type==="comp"&&flip[i])x=-x}
+  x===1?ok++:x===-1?ko++:nil++;
+  return{t:q.text,k:q.type,m:e?"":q.type==="mc"?(q.options[v]??""):String(v),c:q.type==="mc"?q.options[q.answer]:q.accept[0],r:x}});
+ return{...r,ok,ko,nil,pts:Math.round((ok-.1*ko)*10)/10,det};
+}
 function ingest(list){
- rows=list.filter(r=>r&&r.appello&&r.subject&&r.subject!=="prova");
+ rows=list.filter(r=>r&&r.appello&&r.subject&&r.subject!=="prova").map(regrade);
  const apps=[...new Map(rows.map(r=>[r.appello,r.appelloName||r.appello])).entries()].sort((a,b)=>b[0].localeCompare(a[0]));
  if(!sel||!apps.some(a=>a[0]===sel))sel=apps[0]?.[0]||null;
  $("#apps").innerHTML=apps.map(([id,name])=>`<button class="app" data-a="${esc(id)}" aria-pressed="${id===sel}">${esc(name)}</button>`).join("");
