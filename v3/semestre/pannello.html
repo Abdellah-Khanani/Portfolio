@@ -45,6 +45,31 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;font-weight:90
 .btn{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 14px Figtree,sans-serif;cursor:pointer}
 .empty{background:var(--card);border-radius:22px;padding:40px 20px;text-align:center;color:var(--mute)}
 .err{color:var(--ko);margin:10px 0}
+.cell.click{cursor:pointer;border:0;text-align:left;font:inherit;color:inherit;transition:transform .12s,box-shadow .2s}
+.cell.click:hover{box-shadow:0 0 0 2px var(--pc) inset}.cell.click:active{transform:scale(.97)}
+.cell.click:focus-visible{outline:3px solid var(--pc);outline-offset:2px}
+.hard{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 18px;color:var(--mute);font-size:14px;font-weight:600}
+.sheet{position:fixed;inset:0;z-index:30;display:none;justify-content:flex-end;background:rgba(0,0,0,.45)}
+.sheet.on{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.drawer{width:min(620px,100%);height:100%;overflow:auto;background:var(--bg);padding:calc(20px + env(safe-area-inset-top)) max(4vw,18px) 40px;animation:slide .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes slide{from{transform:translateX(100%)}}
+.dh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.dh h2{margin:0;font-size:24px;font-weight:900;line-height:1.1;flex:1}
+.dh small{display:block;font-size:14px;color:var(--mute);font-weight:600}
+.x{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer;flex:none}
+.big{display:flex;align-items:baseline;gap:10px;margin:4px 0 14px}
+.big b{font-size:44px;font-weight:900;line-height:1}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.rv{background:var(--card);border-radius:18px;padding:14px 16px;margin:10px 0;border-left:5px solid var(--line);animation:pop .35s backwards}
+.rv.ok{border-left-color:var(--ok)}.rv.ko{border-left-color:var(--ko)}
+.rv .h{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:800;color:var(--mute)}
+.rv .h .ok{color:var(--ok)}.rv .h .ko{color:var(--ko)}
+.rv p{margin:6px 0;font-weight:600}
+.rv .ans{font-size:15px;color:var(--mute)}.rv .ans b{color:var(--ink)}
+.who2{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:10px;color:#fff}
+.tag.nil{background:var(--card2)!important;color:var(--mute)}
 @media(max-width:760px){
  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
  .row{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -65,9 +90,11 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;font-weight:90
  <div class="apps" id="apps"></div>
  <div class="err" id="err"></div>
  <div class="kpis" id="kpis"></div>
+ <div class="hard" id="hard"></div>
  <div class="board" id="board"></div>
  <div class="foot"><span id="upd"></span><button class="btn" id="copy">Copia tabella</button></div>
 </div>
+<div class="sheet" id="sheet"><div class="drawer" role="dialog" aria-modal="true" id="drawer"></div></div>
 <script src="config.js"></script>
 <script src="domande.js"></script>
 <script type="module">
@@ -107,13 +134,50 @@ function render(){
    else if(!r.checked)body=`<span class="v none">in corso</span><span class="d">${r.answered}/${r.n} risposte</span>`;
    else{tot+=r.pts;cnt++;if(r.pts<18)allPass=false;
     body=`<span class="v ${r.pts>=18?"pass":"fail"}">${vote(r.pts,r.n)}</span><span class="d">${r.ok} giuste · ${r.ko} sbagliate · ${r.nil} vuote</span><span class="mini"><i style="width:${r.ok/r.n*100}%"></i><i style="width:${r.ko/r.n*100}%"></i></span>`}
-   return `<div class="cell"><span class="lab">${s.icon} ${s.name}</span>${body}</div>`;
+   const can=r&&r.det&&(r.checked||r.answered);return can?`<button class="cell click" data-pp="${p.id}" data-ss="${s.id}" aria-label="Dettaglio ${esc(p.name)} ${s.name}"><span class="lab">${s.icon} ${s.name}</span>${body}</button>`:`<div class="cell"><span class="lab">${s.icon} ${s.name}</span>${body}</div>`;
   }).join("");
   const tt=cnt?`<b>${fmt(tot)}</b><span style="color:${cnt===3?(allPass?"var(--ok)":"var(--ko)"):"var(--mute)"}">${cnt===3?(allPass?"tutte superate":"non tutte ≥18"):cnt+" di 3 consegnate"}</span>`:`<b style="color:var(--mute)">–</b><span style="color:var(--mute)">nessuna consegna</span>`;
   return `<div class="row" style="--pc:${p.c};animation-delay:${120+i*80}ms"><div class="who"><span class="av" style="background:${p.c}">${p.heart?"❤️":p.name[0]}</span>${esc(p.name)}</div>${cells}<div class="tot">${tt}</div></div>`;
  }).join("");
+ $("#hard").innerHTML=SUBJ.some(s=>R.some(r=>r.subject===s.id&&r.checked&&r.det))?"Domande più sbagliate:"+SUBJ.filter(s=>R.some(r=>r.subject===s.id&&r.checked&&r.det)).map(s=>`<button class="btn" data-hard="${s.id}">${s.icon} ${s.name}</button>`).join(""):"";
+ if(open)open.kind==="hard"?openHard(open.s):openDetail(open.p,open.s,true);
  $("#upd").textContent=last?"Aggiornato alle "+last.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"";
 }
+let open=null,dfil="ko";
+const tagOf=r=>r===1?'<span class="ok">Giusta +1</span>':r===-1?'<span class="ko">Sbagliata −0,1</span>':"<span>Non data 0</span>";
+function openDetail(pid,sid,keep){
+ const r=rows.find(x=>x.appello===sel&&x.profile===pid&&x.subject===sid);if(!r||!r.det)return closeDetail();
+ open={p:pid,s:sid,kind:"one"};if(!keep&&!r.checked)dfil="all";
+ const p=PROFILES.find(x=>x.id===pid)||{name:r.profileName,c:"#0a5cff"},s=SUBJ.find(x=>x.id===sid);
+ const list=r.det.map((q,i)=>({...q,i})).filter(q=>dfil==="all"||(dfil==="ko"&&q.r===-1)||(dfil==="nil"&&q.r===0)||(dfil==="ok"&&q.r===1));
+ $("#drawer").style.setProperty("--pc",p.c);
+ $("#drawer").innerHTML=`<div class="dh"><span class="av" style="background:${p.c}">${p.heart?"❤️":esc(p.name[0])}</span><h2>${esc(p.name)}<small>${s.icon} ${s.name} · ${esc(r.appelloName||r.appello)}</small></h2><button class="x" data-close aria-label="Chiudi">✕</button></div>
+ <div class="big">${r.checked?`<b style="color:${r.pts>=18?"var(--ok)":"var(--ko)"}">${vote(r.pts,r.n)}</b><span class="d">su 30 · ${r.ok} giuste, ${r.ko} sbagliate, ${r.nil} vuote</span>`:`<b style="color:var(--mute)">in corso</b><span class="d">${r.answered}/${r.n} risposte, non ancora consegnata</span>`}</div>
+ <div class="filters">${[["ko","Sbagliate",r.ko],["nil","Non date",r.nil],["ok","Giuste",r.ok],["all","Tutte",r.n]].map(([k,l,c])=>`<button class="app" data-df="${k}" aria-pressed="${dfil===k}">${l} ${c}</button>`).join("")}</div>
+ ${list.length?list.map((q,k)=>`<div class="rv ${q.r===1?"ok":q.r===-1?"ko":""}" style="animation-delay:${Math.min(k,10)*30}ms"><div class="h"><span>Domanda ${q.i+1} · ${q.k==="mc"?"multipla":"completamento"}</span>${tagOf(q.r)}</div><p>${esc(q.t)}</p><div class="ans">Sua: <b>${q.m?esc(q.m):"nessuna"}</b>${q.r!==1?` · Esatta: <b>${esc(q.c)}</b>`:""}</div></div>`).join(""):'<div class="empty">Nessuna domanda in questo gruppo.</div>'}`;
+ $("#sheet").classList.add("on");
+}
+function openHard(sid){
+ const R=rows.filter(r=>r.appello===sel&&r.subject===sid&&r.checked&&r.det);if(!R.length)return closeDetail();
+ open={s:sid,kind:"hard"};const s=SUBJ.find(x=>x.id===sid),n=Math.max(...R.map(r=>r.det.length));
+ const qs=Array.from({length:n},(_,i)=>{const base=R.find(r=>r.det[i])?.det[i]||{};
+  const per=R.map(r=>({p:PROFILES.find(x=>x.id===r.profile)||{name:r.profileName,c:"#888"},q:r.det[i]||{}}));
+  return{i,t:base.t,c:base.c,ko:per.filter(x=>x.q.r===-1),nil:per.filter(x=>x.q.r===0),ok:per.filter(x=>x.q.r===1)}})
+  .sort((a,b)=>(b.ko.length*2+b.nil.length)-(a.ko.length*2+a.nil.length)||a.i-b.i);
+ $("#drawer").style.setProperty("--pc","#0a5cff");
+ $("#drawer").innerHTML=`<div class="dh"><h2>${s.icon} ${s.name}<small>Domande più sbagliate · ${R.length} prove consegnate</small></h2><button class="x" data-close aria-label="Chiudi">✕</button></div>
+ ${qs.map((q,k)=>`<div class="rv ${q.ko.length?"ko":q.nil.length?"":"ok"}" style="animation-delay:${Math.min(k,10)*30}ms"><div class="h"><span>Domanda ${q.i+1}</span><span>${q.ok.length}/${R.length} giuste</span></div><p>${esc(q.t)}</p><div class="ans">Esatta: <b>${esc(q.c)}</b></div>
+  <div class="who2">${q.ko.map(x=>`<span class="tag" style="background:${x.p.c}" title="${esc(x.q.m)}">${esc(x.p.name)}: ${esc(x.q.m||"")}</span>`).join("")}${q.nil.map(x=>`<span class="tag nil">${esc(x.p.name)}: vuota</span>`).join("")}</div></div>`).join("")}`;
+ $("#sheet").classList.add("on");
+}
+function closeDetail(){open=null;$("#sheet").classList.remove("on")}
+$("#board").addEventListener("click",e=>{const b=e.target.closest("[data-pp]");if(b){dfil="ko";openDetail(b.dataset.pp,b.dataset.ss)}});
+$("#hard").addEventListener("click",e=>{const b=e.target.closest("[data-hard]");if(b)openHard(b.dataset.hard)});
+$("#sheet").addEventListener("click",e=>{
+ if(e.target.id==="sheet"||e.target.closest("[data-close]"))return closeDetail();
+ const f=e.target.closest("[data-df]");if(f&&open){dfil=f.dataset.df;openDetail(open.p,open.s,true)}
+});
+addEventListener("keydown",e=>{if(e.key==="Escape")closeDetail()});
 $("#apps").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b){sel=b.dataset.a;ingest(rows)}});
 $("#copy").addEventListener("click",async()=>{
  const R=rows.filter(r=>r.appello===sel);

@@ -277,7 +277,8 @@ const S=()=>ALL.find(s=>s.id===cur);
 const D=(p=prof.id,s=cur)=>(docs[key(p,s)]=docs[key(p,s)]||{a:{},checked:false,flip:{},pos:0});
 const answered=d=>Object.values(d.a).filter(v=>v!==""&&v!==undefined&&v!==null).length;
 function save(){const k=key(prof.id,cur),s=S(),d=docs[k],g=grade(s,d);
- d.meta={appello:APP.id,appelloName:APP.name||APP.id,profile:prof.id,profileName:prof.name,subject:s.id,subjectName:s.name,n:s.qs.length,answered:answered(d),ok:g.ok,ko:g.ko,nil:g.nil,pts:g.pts};clearTimeout(saveT[k]);saveT[k]=setTimeout(()=>store.save(k),LOCAL?0:600)}
+ d.meta={appello:APP.id,appelloName:APP.name||APP.id,profile:prof.id,profileName:prof.name,subject:s.id,subjectName:s.name,n:s.qs.length,answered:answered(d),ok:g.ok,ko:g.ko,nil:g.nil,pts:g.pts,
+  det:s.qs.map((q,i)=>{const v=d.a[i],e=v===undefined||v===""||v===null;return{t:q.text,k:q.type,m:e?"":q.type==="mc"?(q.options[v]??""):String(v),c:q.type==="mc"?q.options[q.answer]:q.accept[0],r:result(q,d,i)}})};clearTimeout(saveT[k]);saveT[k]=setTimeout(()=>store.save(k),LOCAL?0:600)}
 function setSync(t){$("#sync").textContent=t}
 
 function show(id){
