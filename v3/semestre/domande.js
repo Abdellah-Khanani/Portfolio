@@ -279,7 +279,278 @@ window.SUBJECTS = [
   ]
  }
 ] },
-  { id: "fisica",   name: "Fisica",   icon: "🧲", src: "", qs: [] },
+  { id: "fisica",   name: "Fisica",   icon: "🧲",
+    src: "Per le domande a risposta multipla abbiamo solo la risposta giusta, non le altre opzioni: scegli se avevi dato proprio quella o un'altra, oppure lascia vuota. Testi da un documento girato su WhatsApp, non confermati dal MUR. Correzione provvisoria.",
+    qs: [
+ {
+  "type": "mc",
+  "text": "In un calorimetro che non scambia calore con l'ambiente si mescolano due masse uguali dello stesso liquido, una a 20 °C e una a 60 °C. Quale temperatura si raggiunge all'equilibrio?",
+  "options": [
+   "D) 40 °C",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Un corpo di volume 2 × 10⁻³ m³ è completamente immerso in acqua (d = 1000 kg/m³). Quanto vale la spinta di Archimede sul corpo? (g = 10 m/s²)",
+  "options": [
+   "E) 20 N",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Due cariche elettriche uguali poste in un mezzo con costante dielettrica εᵣ = 6 si respingono con una forza di intensità F = 10 N. Se le due cariche vengono poste alla medesima distanza in acqua (εᵣ = 60) il modulo della forza diventa:",
+  "options": [
+   "B) 1 N",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "La posizione di un punto in movimento è descritta dalla legge oraria x(t) = x₀ + vt, dove x(t) rappresenta la posizione al tempo t, e v la sua velocità. Se al tempo t = 0 il punto è in x = 5 mm e al tempo t = 3 s è in x = 11 mm, qual è la sua velocità?",
+  "options": [
+   "C) 2 mm/s",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Un avambraccio è schematizzato come un'asta che ruota attorno al gomito. Il muscolo bicipite ha un'inserzione a distanza 0,03 m dal gomito ed è disposto perpendicolarmente all'asta. Un carico, il cui peso vale 20 N, agisce verso il basso perpendicolarmente all'asta, a distanza di 0,3 m dal gomito. Trascurando il peso del braccio, quale forza deve esercitare il muscolo bicipite perché l'avambraccio resti in equilibrio?",
+  "options": [
+   "D) 200 N",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Un corpo che pesa 10 N riceve in acqua una spinta di Archimede di 5 N. Possiamo dire che la densità del corpo, d(corpo), rispetto a quella dell'acqua, d(acqua), vale:",
+  "options": [
+   "C) d(corpo) = 2 · d(acqua)",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Un gas ideale si espande reversibilmente da un volume iniziale a un volume finale. Si consideri il caso in cui tale espansione avvenga in modo adiabatico e il caso in cui avvenga in modo isotermo partendo dal medesimo stato iniziale. Quale delle seguenti affermazioni è corretta?",
+  "options": [
+   "A) La pressione al termine dell'isoterma è maggiore di quella al termine dell'adiabatica",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Si considerino due fili metallici, il primo di diametro doppio e lunghezza doppia rispetto al secondo. Quale delle seguenti affermazioni è corretta?",
+  "options": [
+   "A) Affinché i due fili abbiano resistenze uguali, il primo deve avere una resistività doppia rispetto al secondo",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Quale delle seguenti forze non è conservativa?",
+  "options": [
+   "C) La forza di attrito dinamico",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Il flusso del campo magnetico attraverso una spira passa da 0,2 Wb a 0,6 Wb in un intervallo di tempo di 0,1 s, con andamento uniforme. Quanto vale il modulo della forza elettromotrice indotta nella spira?",
+  "options": [
+   "C) 4 V",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Secondo la legge di Poiseuille, a parità di differenza di pressione, viscosità e lunghezza del condotto, la portata di un fluido reale in regime laminare dipende dal raggio r del condotto cilindrico secondo la relazione:",
+  "options": [
+   "D) portata proporzionale a r⁴",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Due recipienti rigidi identici contengono lo stesso gas perfetto alla stessa temperatura; nel primo il numero di moli di gas è doppio rispetto al secondo. La pressione nel primo recipiente, rispetto a quella nel secondo, è:",
+  "options": [
+   "E) doppia",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Un gas si espande alla pressione costante di 2 × 10⁵ Pa, passando dal volume 1 × 10⁻³ m³ al volume 3 × 10⁻³ m³. Quanto lavoro compie il gas?",
+  "options": [
+   "E) 400 J",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "In un decadimento radioattivo, un protone si converte in un neutrone, con emissione di un positrone e di un neutrino. Di che tipo di decadimento nucleare si tratta?",
+  "options": [
+   "C) Decadimento β⁺",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "In quali delle seguenti unità di misura nel Sistema Internazionale è espressa la rapidità di variazione della pressione?",
+  "options": [
+   "D) pascal al secondo (Pa/s)",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Quanto vale il rapporto tra 6 × 10⁻⁴ e 3 × 10²?",
+  "options": [
+   "E) 2 × 10⁻⁶",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "La costante elastica k di una molla descrive come essa reagisca alle deformazioni. Dal punto di vista dimensionale, usando solo i simboli M, L, T delle grandezze fondamentali della meccanica (rispettivamente per indicare massa, lunghezza e tempo), le dimensioni di k si esprimono come:",
+  "options": [
+   "D) MT⁻²",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "La radiazione elettromagnetica è costituita da:",
+  "options": [
+   "D) campi elettrici e magnetici oscillanti, perpendicolari tra loro e alla direzione di propagazione",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Tre resistenze collegate in serie hanno valori R₁ = 10 ohm, R₂ = 20 ohm e R₃ = 30 ohm. Se alimento questo circuito con una tensione continua V, qual è il rapporto fra la potenza dissipata da R₃ e la potenza fornita dal generatore?",
+  "options": [
+   "C) 1/2",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Un corpo passa da fermo a una velocità di 20 m/s in 4 s, con accelerazione costante. Quanto vale l'accelerazione?",
+  "options": [
+   "A) 5 m/s²",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "I parametri che caratterizzano un'onda semplice sono: la frequenza di oscillazione f, il periodo T, la frequenza angolare ω, la lunghezza d'onda λ, la velocità v. Quale tra le seguenti relazioni è FALSA?",
+  "options": [
+   "A) λ = v · f",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "comp",
+  "text": "L'onda sonora prodotta durante un esame audiometrico ha una certa ampiezza e una certa intensità iniziale. Se si raddoppia l'ampiezza dell'onda, a parità delle altre condizioni, l'intensità diventa pari a ______ volte quella iniziale.",
+  "accept": [
+   "4",
+   "quattro"
+  ]
+ },
+ {
+  "type": "comp",
+  "text": "Un tubo ha una sezione di 1 cm². Dell'acqua fuoriesce a portata costante per riempire un contenitore della capacità di 10 L in un tempo di 20 s. Assumendo che l'acqua si comporti come un fluido incomprimibile, la velocità media con cui fuoriesce dall'estremità del tubo è pari a ______ m/s.",
+  "accept": [
+   "5",
+   "cinque"
+  ]
+ },
+ {
+  "type": "comp",
+  "text": "In una trasformazione isocora, il rapporto Q/ΔU risulta essere ______.",
+  "accept": [
+   "1",
+   "uno"
+  ]
+ },
+ {
+  "type": "comp",
+  "text": "Un corpo di 40 kg viene sollevato verso l'alto a velocità costante per una distanza di 6 m in un intervallo di tempo di 3 s. Considerando l'accelerazione di gravità g = 10 m/s² e supponendo trascurabili le forze d'attrito, la potenza meccanica media sviluppata dal motore del sollevatore per compiere questa manovra è pari a ______ W.",
+  "accept": [
+   "800"
+  ]
+ },
+ {
+  "type": "comp",
+  "text": "Un condensatore di capacità 5 μF è collegato a una differenza di potenziale di 4 V. La carica accumulata su ciascuna armatura è di ______ μC.",
+  "accept": [
+   "20"
+  ]
+ },
+ {
+  "type": "comp",
+  "text": "Un campione di 100 mL di liquido ha una massa di 200 g. La densità del campione è ______ g/mL.",
+  "accept": [
+   "2",
+   "due"
+  ]
+ },
+ {
+  "type": "comp",
+  "text": "Una massa di acqua liquida m = 273 g si trova inizialmente alla temperatura di 0 °C e viene fatta congelare completamente, trasformandosi in ghiaccio a 0 °C. Sapendo che il calore latente di fusione dell'acqua è Lf = 333 J/g, il valore assoluto della sua variazione di entropia, |ΔS|, è pari a ______ J/K.",
+  "accept": [
+   "333",
+   "332,8",
+   "332.8"
+  ]
+ },
+ {
+  "type": "comp",
+  "text": "Il Fluoro-18 ha numero atomico 9 e numero di massa 18. Il numero di neutroni presenti nel suo nucleo è ______.",
+  "accept": [
+   "9",
+   "nove"
+  ]
+ },
+ {
+  "type": "comp",
+  "text": "Una resistenza di 6 ohm è collegata a una differenza di potenziale di 12 V. L'intensità di corrente che la attraversa è di ______ A.",
+  "accept": [
+   "2",
+   "due"
+  ]
+ },
+ {
+  "type": "comp",
+  "text": "Un punto si muove di moto rettilineo con la seguente legge oraria x(t) = 3t² con x espresso in mm e t in s. La posizione all'istante t = 2 s è ______ mm.",
+  "accept": [
+   "12",
+   "dodici"
+  ]
+ }
+] },
   { id: "biologia", name: "Biologia", icon: "🧬",
     src: "Testi da un documento girato su WhatsApp, non ancora confermati dal MUR. Correzione provvisoria: il voto può cambiare quando escono le soluzioni ufficiali.",
     qs: [
