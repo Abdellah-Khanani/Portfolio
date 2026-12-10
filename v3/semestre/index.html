@@ -386,7 +386,7 @@ function renderQ(dir){
   ${has?`<button class="clear" id="clear">Lascia vuota (non avevo risposto)</button>`:""}
  </div>
  <div class="pager"><button class="ghost" id="prev" ${i===0?"disabled":""}>← Indietro</button>${i<n-1?`<button class="go" id="next">Avanti →</button>`:`<button class="go" id="end">Consegna</button>`}</div>
- ${i===0&&!answered(d)?`<div class="note">Come in aula: nessuna correzione finché non consegni. L'ordine di domande e opzioni può essere diverso dal tuo fascicolo, quindi scegli in base al testo. Le domande lasciate vuote valgono 0.</div>`:""}`;
+ ${i===0&&!answered(d)?`<div class="note">Come in aula: nessuna correzione finché non consegni. L'ordine di domande e opzioni può essere diverso dal tuo fascicolo, quindi scegli in base al testo. Le domande lasciate vuote valgono 0.${s.src?"<br><br>⚠️ "+esc(s.src):""}</div>`:""}`;
 }
 function go(delta){
  const s=S(),d=D(),n=s.qs.length,i=(d.pos||0)+delta;
@@ -415,6 +415,7 @@ function renderRes(anim){
    <div class="val"><b id="vnum">${anim?"0":label(g.pts,n)}</b><span>su ${n===31?30:n}</span></div></div>
   <div class="verdict ${pass?"pass":"fail"}">${pass?(g.pts>=31?"30 e lode! 🎉":"Prova superata 🎉"):"Sotto il "+fmt(mark)}</div>
   <p class="formula">${g.ok} × 1 − ${g.ko} × 0,1 = <b>${fmt(g.pts)}</b> · servono almeno ${fmt(mark)}</p>
+  ${s.src?`<p class="formula" style="font-size:13px;max-width:420px;margin:8px auto 0">⚠️ ${esc(s.src)}</p>`:""}
  </div>
  <div class="stats">
   ${[["Giuste",g.ok,"var(--ok)"],["Sbagliate",g.ko,"var(--ko)"],["Non date",g.nil,"var(--mute)"]].map(([l,v,c])=>`<div class="stat"><span>${l}</span><span class="bar"><i style="width:${v/n*100}%;background:${c}"></i></span><b>${v}</b></div>`).join("")}
