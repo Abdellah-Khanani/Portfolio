@@ -6,7 +6,279 @@
 window.APPELLO = { id: "2026-12-10", name: "Primo appello · 10 dicembre 2026" };
 
 window.SUBJECTS = [
-  { id: "chimica",  name: "Chimica",  icon: "⚗️", src: "", qs: [] },
+  { id: "chimica",  name: "Chimica",  icon: "⚗️",
+    src: "Per le domande a risposta multipla abbiamo solo la risposta giusta, non le altre opzioni: scegli se avevi dato proprio quella o un'altra, oppure lascia vuota. Testi da un documento girato su WhatsApp, non confermati dal MUR. Correzione provvisoria.",
+    qs: [
+ {
+  "type": "mc",
+  "text": "Quale dei seguenti esteri NON può dare la condensazione di Claisen reagendo con sé stesso?",
+  "options": [
+   "A) Formiato di etile",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Nella rappresentazione di Fischer di un α-amminoacido appartenente alla serie L, dove è collocato il gruppo amminico?",
+  "options": [
+   "D) A sinistra del carbonio α",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "L'auto-protolisi dell'acqua consiste:",
+  "options": [
+   "D) nel trasferimento di un protone da una molecola di acqua a un'altra con formazione di H₃O⁺ e OH⁻",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Se in seguito a una reazione chimica un elemento passa da numero di ossidazione +2 a numero di ossidazione −2, significa che:",
+  "options": [
+   "C) si è ridotto acquistando 4 elettroni",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "La struttura delle molecole H₂O e CO₂ è rispettivamente:",
+  "options": [
+   "E) non lineare e lineare",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "In condizioni di idealità, alla stessa T e P, tre recipienti da 5 dm³ ciascuno contengono rispettivamente H₂, CO₂ e C₂H₆ gassosi. Quale recipiente contiene più molecole?",
+  "options": [
+   "A) Il numero di molecole è lo stesso nei tre recipienti",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Quale delle seguenti affermazioni sul legame glicosidico è corretta?",
+  "options": [
+   "B) È un legame covalente che unisce due monosaccaridi attraverso il carbonio anomerico di uno zucchero",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Nelle miscele gassose ideali, la pressione totale esercitata da una miscela di gas è:",
+  "options": [
+   "B) la somma delle pressioni parziali dei singoli gas",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Quale delle seguenti affermazioni sulla tautomeria cheto-enolica è corretta?",
+  "options": [
+   "E) È l'equilibrio tra la forma carbonilica e la forma enolica della stessa molecola",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Indicare la coppia di coefficienti a e b, che bilanciano la seguente reazione chimica: 2 H₃PO₄ + 3 Ca(OH)₂ ⇌ a Ca₃(PO₄)₂ + b H₂O",
+  "options": [
+   "B) a = 1; b = 6",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Quale caratteristica strutturale distingue le purine dalle pirimidine?",
+  "options": [
+   "A) Le purine possiedono un sistema biciclico formato da due anelli condensati, mentre le pirimidine hanno un solo anello",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Due soluzioni, aventi in comune il solvente, sono isotoniche quando:",
+  "options": [
+   "E) hanno lo stesso valore della pressione osmotica",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "L'1-butene reagisce con H₂O in presenza di H₂SO₄ per dare come prodotto principale:",
+  "options": [
+   "B) 2-butanolo",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Quale delle seguenti sostanze è principalmente responsabile della conducibilità elettrica di una soluzione?",
+  "options": [
+   "E) NaCl",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Secondo la teoria di Brønsted e Lowry una reazione acido-base:",
+  "options": [
+   "C) prevede che l'acido ceda alla base uno o più protoni",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "La costante cinetica di una reazione chimica:",
+  "options": [
+   "D) aumenta all'aumentare della temperatura",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Una soluzione fisiologica di NaCl allo 0,9% peso/volume viene normalmente utilizzata per infusioni endovenose perché ha una pressione osmotica:",
+  "options": [
+   "C) simile a quella del plasma e mantiene pressoché costante il volume delle cellule",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Il prodotto di solubilità, indicato con Kps, è l'espressione di:",
+  "options": [
+   "D) una costante di equilibrio",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Per definizione, una soluzione acquosa di cloruro di sodio al 5% peso/peso contiene 10 g di cloruro di sodio in:",
+  "options": [
+   "C) 200 g di soluzione",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "Il colesterolo è una molecola costituita da 27 atomi di carbonio con:",
+  "options": [
+   "E) un gruppo OH in C₃, doppio legame C₅-C₆ e catena alchilica in C₁₇",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "mc",
+  "text": "La tensione (pressione) di vapore di un liquido puro dipende:",
+  "options": [
+   "E) dalla natura del liquido e dalla temperatura",
+   "Un'altra risposta (non questa)"
+  ],
+  "answer": 0
+ },
+ {
+  "type": "comp",
+  "text": "La reazione tra una ammina ed un acido di Brønsted porta alla formazione di un sale di ______.",
+  "accept": [
+   "ammonio",
+   "alchilammonio",
+   "alchil-ammonio",
+   "alchil ammonio",
+   "ammonio sostituito"
+  ]
+ },
+ {
+  "type": "comp",
+  "text": "La nucleofilicità di un'ammina viene diminuita dalla presenza di un forte ingombro ______ generato dai sostituenti legati all'atomo di azoto.",
+  "accept": [
+   "sterico"
+  ]
+ },
+ {
+  "type": "comp",
+  "text": "La variazione dell'angolo di rotazione ottica di una soluzione zuccherina nel tempo, dovuta all'equilibrio tra le forme α e β, è chiamata ______.",
+  "accept": [
+   "mutarotazione"
+  ]
+ },
+ {
+  "type": "comp",
+  "text": "Le masse atomiche relative arrotondate di idrogeno, carbonio e azoto sono rispettivamente 1, 12 e 14. Pertanto, ______ è la massa molecolare relativa di C₃H₇NH₂.",
+  "accept": [
+   "59"
+  ]
+ },
+ {
+  "type": "comp",
+  "text": "Secondo l'equazione dei gas ideali, a volume costante la ______ e la temperatura assoluta di una data quantità di gas sono tra loro direttamente proporzionali.",
+  "accept": [
+   "pressione"
+  ]
+ },
+ {
+  "type": "comp",
+  "text": "Data la reazione quantitativa A₂ + B₂ → 2 AB, in presenza di 2 moli di A₂ e 5 moli di B₂ si formano ______ moli di AB.",
+  "accept": [
+   "4",
+   "quattro"
+  ]
+ },
+ {
+  "type": "comp",
+  "text": "Una soluzione di cloruro di calcio 0,1 M ha una osmolarità pari a ______ Osm/L.",
+  "accept": [
+   "0,3",
+   "0.3",
+   "0,3 Osm/L"
+  ]
+ },
+ {
+  "type": "comp",
+  "text": "L'acido ortofosforico, H₃PO₄, è caratterizzato da un numero di costanti di dissociazione acida pari a ______.",
+  "accept": [
+   "3",
+   "tre"
+  ]
+ },
+ {
+  "type": "comp",
+  "text": "La reazione Na₂SO₄ + CaCO₃ + C → Na₂CO₃ + CaS + CO₂ non è bilanciata. Bilanciandola, i coefficienti di CO₂ e ______ devono coincidere.",
+  "accept": [
+   "C",
+   "carbonio"
+  ]
+ },
+ {
+  "type": "comp",
+  "text": "L'isoprene (2-metil-1,3-butadiene) contiene due doppi legami ______.",
+  "accept": [
+   "coniugati",
+   "coniugato"
+  ]
+ }
+] },
   { id: "fisica",   name: "Fisica",   icon: "🧲", src: "", qs: [] },
   { id: "biologia", name: "Biologia", icon: "🧬",
     src: "Testi da un documento girato su WhatsApp, non ancora confermati dal MUR. Correzione provvisoria: il voto può cambiare quando escono le soluzioni ufficiali.",
