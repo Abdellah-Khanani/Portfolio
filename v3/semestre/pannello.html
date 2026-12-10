@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Semestre filtro · pannello risultati</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1116;--card:#171b23;--card2:#1e232d;--ink:#eef1f6;--mute:#9aa3b2;--line:#2a303b;--ok:#2bd07a;--ko:#ff6b63;--c:#0a5cff;--shadow:0 18px 40px -18px rgba(0,0,0,.6)}
+@media(prefers-color-scheme:light){:root{--bg:#f6f7fb;--card:#fff;--card2:#eef1f6;--ink:#0b0b10;--mute:#5b6170;--line:#dde2ea;--ok:#00873f;--ko:#d4231c;--shadow:0 18px 40px -22px rgba(20,30,60,.35)}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:1000px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) max(4vw,16px) 48px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;font-weight:900;letter-spacing:-.02em}
+.lead{color:var(--mute);margin:0 0 20px}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.97)}}
+@keyframes grow{from{transform:scaleX(0)}}
+.apps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.app{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Figtree,sans-serif;cursor:pointer;transition:transform .12s}
+.app:active{transform:scale(.96)}
+.app[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow);animation:pop .5s cubic-bezier(.2,.9,.3,1.2) backwards}
+.kpi span{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.kpi b{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--mute);font-size:13px}
+.board{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:170px repeat(3,minmax(0,1fr)) 120px;gap:10px;align-items:stretch;background:var(--card);border-radius:22px;padding:14px;box-shadow:var(--shadow);animation:pop .5s cubic-bezier(.2,.9,.3,1.2) backwards}
+.row.hd{background:none;box-shadow:none;padding:0 14px;font-size:13px;color:var(--mute);font-weight:700;animation:none}
+.who{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;flex:none;box-shadow:0 6px 18px -6px var(--pc)}
+.cell{background:var(--card2);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.cell .lab{display:none;font-size:12px;color:var(--mute);font-weight:700}
+.v{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.v.pass{color:var(--ok)}.v.fail{color:var(--ko)}.v.none{color:var(--mute);font-size:18px}
+.d{font-size:12px;color:var(--mute);white-space:nowrap}
+.mini{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line);transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) backwards .25s}
+.mini i:nth-child(1){background:var(--ok)}.mini i:nth-child(2){background:var(--ko)}
+.tot{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;text-align:right}
+.tot b{font-size:26px;font-weight:900}
+.tot span{font-size:12px;font-weight:700}
+.foot{margin-top:18px;color:var(--mute);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 14px Figtree,sans-serif;cursor:pointer}
+.empty{background:var(--card);border-radius:22px;padding:40px 20px;text-align:center;color:var(--mute)}
+.err{color:var(--ko);margin:10px 0}
+@media(max-width:760px){
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .row{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .row.hd{display:none}
+ .who{grid-column:1/-1}
+ .tot{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:8px}
+ .cell .lab{display:block}
+ .v{font-size:20px}
+ .d{white-space:normal;line-height:1.3}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>Risultati</h1>
+ <p class="lead">Voti stimati di ogni profilo, appello per appello. Si aggiorna da solo mentre compilano.</p>
+ <div class="apps" id="apps"></div>
+ <div class="err" id="err"></div>
+ <div class="kpis" id="kpis"></div>
+ <div class="board" id="board"></div>
+ <div class="foot"><span id="upd"></span><button class="btn" id="copy">Copia tabella</button></div>
+</div>
+<script src="config.js"></script>
+<script src="domande.js"></script>
+<script type="module">
+const cfg=window.FIREBASE_CONFIG||{apiKey:"INCOLLA_QUI"};
+const LOCAL=cfg.apiKey==="INCOLLA_QUI";
+const PROFILES=[{id:"giulia",name:"Giulia",c:"#ff3d7f",heart:true},{id:"dea",name:"Dea",c:"#00a89a"},{id:"stefano",name:"Stefano",c:"#0a5cff"},{id:"nicole",name:"Nicole",c:"#ff8a00"}];
+const SUBJ=[{id:"chimica",name:"Chimica",icon:"⚗️"},{id:"fisica",name:"Fisica",icon:"🧲"},{id:"biologia",name:"Biologia",icon:"🧬"}];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>(Math.round(n*10)/10).toFixed(1).replace(".",",").replace(",0","");
+const vote=(p,n)=>n===31&&p>=31?"30L":fmt(p);
+let rows=[],sel=null,last=null;
+
+function ingest(list){
+ rows=list.filter(r=>r&&r.appello&&r.subject&&r.subject!=="prova");
+ const apps=[...new Map(rows.map(r=>[r.appello,r.appelloName||r.appello])).entries()].sort((a,b)=>b[0].localeCompare(a[0]));
+ if(!sel||!apps.some(a=>a[0]===sel))sel=apps[0]?.[0]||null;
+ $("#apps").innerHTML=apps.map(([id,name])=>`<button class="app" data-a="${esc(id)}" aria-pressed="${id===sel}">${esc(name)}</button>`).join("");
+ render();
+}
+function render(){
+ if(!sel){$("#kpis").innerHTML="";$("#board").innerHTML='<div class="empty">Ancora nessuna risposta salvata. Appena qualcuno compila una prova, compare qui.</div>';return}
+ const R=rows.filter(r=>r.appello===sel);
+ const get=(p,s)=>R.find(r=>r.profile===p&&r.subject===s);
+ const done=R.filter(r=>r.checked);
+ const avg=s=>{const v=done.filter(r=>r.subject===s).map(r=>r.pts);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+ $("#kpis").innerHTML=[
+  ["Prove consegnate",`${done.length}<small> / ${PROFILES.length*SUBJ.length}</small>`],
+  ...SUBJ.map(s=>{const a=avg(s.id);return [`Media ${s.name}`,a===null?"–":fmt(a)]})
+ ].map(([l,v],i)=>`<div class="kpi" style="animation-delay:${i*60}ms"><span>${l}</span><b>${v}</b></div>`).join("");
+ $("#board").innerHTML=`<div class="row hd"><span>Profilo</span>${SUBJ.map(s=>`<span>${s.icon} ${s.name}</span>`).join("")}<span style="text-align:right">Totale</span></div>`+
+ PROFILES.map((p,i)=>{
+  let tot=0,cnt=0,allPass=true;
+  const cells=SUBJ.map(s=>{
+   const r=get(p.id,s.id);let body;
+   if(!r||(!r.checked&&!r.answered))body=`<span class="v none">–</span><span class="d">non iniziata</span>`;
+   else if(!r.checked)body=`<span class="v none">in corso</span><span class="d">${r.answered}/${r.n} risposte</span>`;
+   else{tot+=r.pts;cnt++;if(r.pts<18)allPass=false;
+    body=`<span class="v ${r.pts>=18?"pass":"fail"}">${vote(r.pts,r.n)}</span><span class="d">${r.ok} giuste · ${r.ko} sbagliate · ${r.nil} vuote</span><span class="mini"><i style="width:${r.ok/r.n*100}%"></i><i style="width:${r.ko/r.n*100}%"></i></span>`}
+   return `<div class="cell"><span class="lab">${s.icon} ${s.name}</span>${body}</div>`;
+  }).join("");
+  const tt=cnt?`<b>${fmt(tot)}</b><span style="color:${cnt===3?(allPass?"var(--ok)":"var(--ko)"):"var(--mute)"}">${cnt===3?(allPass?"tutte superate":"non tutte ≥18"):cnt+" di 3 consegnate"}</span>`:`<b style="color:var(--mute)">–</b><span style="color:var(--mute)">nessuna consegna</span>`;
+  return `<div class="row" style="--pc:${p.c};animation-delay:${120+i*80}ms"><div class="who"><span class="av" style="background:${p.c}">${p.heart?"❤️":p.name[0]}</span>${esc(p.name)}</div>${cells}<div class="tot">${tt}</div></div>`;
+ }).join("");
+ $("#upd").textContent=last?"Aggiornato alle "+last.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"";
+}
+$("#apps").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b){sel=b.dataset.a;ingest(rows)}});
+$("#copy").addEventListener("click",async()=>{
+ const R=rows.filter(r=>r.appello===sel);
+ const lines=[["Profilo",...SUBJ.map(s=>s.name),"Totale"].join("\t"),...PROFILES.map(p=>{let t=0;const c=SUBJ.map(s=>{const r=R.find(x=>x.profile===p.id&&x.subject===s.id&&x.checked);if(!r)return "";t+=r.pts;return fmt(r.pts)});return [p.name,...c,fmt(t)].join("\t")})];
+ try{await navigator.clipboard.writeText(lines.join("\n"));$("#copy").textContent="Copiata ✓"}catch(e){$("#copy").textContent="Copia non riuscita"}
+ setTimeout(()=>$("#copy").textContent="Copia tabella",2000);
+});
+
+if(LOCAL){
+ let d={};try{d=JSON.parse(localStorage.getItem("sf-local-v1"))||{}}catch(e){}
+ last=new Date();ingest(Object.values(d).map(x=>({...(x.meta||{}),checked:x.checked})));
+ $("#err").textContent="Modalità prova: Firebase non configurato, vedi solo le risposte di questo browser.";
+}else{
+ const B="https://www.gstatic.com/firebasejs/10.12.2/";
+ const [{initializeApp},{getAuth,signInAnonymously,onAuthStateChanged},{getFirestore,collection,onSnapshot}]=
+  await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
+ const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);let on=false;
+ onAuthStateChanged(auth,u=>{if(!u||on)return;on=true;
+  onSnapshot(collection(db,"risposte"),snap=>{last=new Date();ingest(snap.docs.map(x=>x.data()))},e=>{$("#err").textContent="Non riesco a leggere i risultati ("+e.code+")."});
+ });
+ signInAnonymously(auth).catch(e=>{$("#err").textContent="Connessione non riuscita ("+e.code+")."});
+}
+render();
+</script>
+</body>
+</html>

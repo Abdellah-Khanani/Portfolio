@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Semestre filtro · correzione</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* Simulazione d'esame: scegli chi sei, scegli la materia, rifai la prova, consegna, voto. */
+:root{--bg:#0e1116;--card:#171b23;--card2:#1e232d;--ink:#eef1f6;--mute:#9aa3b2;--line:#2a303b;--ok:#2bd07a;--ko:#ff6b63;--okbg:rgba(43,208,122,.13);--kobg:rgba(255,107,99,.13);--c:#0a5cff;--shadow:0 18px 40px -18px rgba(0,0,0,.6)}
+@media(prefers-color-scheme:light){:root{--bg:#f6f7fb;--card:#ffffff;--card2:#eef1f6;--ink:#0b0b10;--mute:#5b6170;--line:#dde2ea;--ok:#00873f;--ko:#d4231c;--okbg:#e3f7ec;--kobg:#fde6e4;--shadow:0 18px 40px -22px rgba(20,30,60,.35)}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit}
+.blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blobs i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(80px);opacity:.22;animation:float 22s ease-in-out infinite alternate;transition:background 1s}
+.blobs i:nth-child(1){background:var(--c);top:-25vmax;left:-20vmax}
+.blobs i:nth-child(2){background:#0a5cff;bottom:-30vmax;right:-20vmax;animation-delay:-8s}
+.blobs i:nth-child(3){background:#00b3a4;top:30%;left:40%;width:35vmax;height:35vmax;animation-delay:-14s}
+@keyframes float{to{transform:translate(6vmax,-5vmax) scale(1.1)}}
+.wrap{max-width:780px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + env(safe-area-inset-bottom))}
+.screen{display:none}
+.screen.on{display:block;animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes pop{from{opacity:0;transform:translateY(22px) scale(.94)}}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.02;margin:0 0 10px;font-weight:900;letter-spacing:-.02em;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 24px;max-width:56ch}
+.top{padding:calc(28px + env(safe-area-inset-top)) 0 8px}
+.head{display:flex;align-items:center;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 0 14px}
+.head h2{margin:0;font-size:22px;font-weight:900;line-height:1.1}
+.head small{display:block;color:var(--mute);font-size:14px;font-weight:600}
+.back{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:20px;flex:none;transition:transform .15s}
+.back:active{transform:scale(.92)}
+.av{position:relative;width:58px;height:58px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-weight:900;font-size:24px;color:#fff;box-shadow:0 8px 24px -6px var(--c);flex:none}
+.av.sm{width:44px;height:44px;font-size:18px}
+.heart{display:inline-block;animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}30%{transform:scale(1)}45%{transform:scale(1.18)}}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:40px}
+.note{background:var(--card);border-radius:16px;padding:14px 16px;margin:14px 0;color:var(--mute);font-size:15px}
+.go{font-weight:900;min-height:52px;padding:0 26px;border-radius:26px;border:0;background:var(--c);color:#fff;cursor:pointer;box-shadow:0 10px 26px -10px var(--c);transition:transform .12s,opacity .2s}
+.go:active{transform:scale(.96)}.go:disabled{opacity:.35;box-shadow:none}
+.ghost{font-weight:700;min-height:52px;padding:0 20px;border-radius:26px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;transition:transform .12s}
+.ghost:active{transform:scale(.96)}
+.err{color:var(--ko);margin-top:14px;font-size:15px}
+
+/* login */
+.login{min-height:85vh;display:grid;place-items:center;text-align:center}
+.gbtn{display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:0 26px;border-radius:28px;border:0;background:#fff;color:#1f1f1f;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .15s}
+.gbtn:active{transform:scale(.97)}.gbtn svg{width:22px;height:22px}
+
+/* profili */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pcard{position:relative;text-align:left;border:0;border-radius:24px;padding:20px;background:var(--card);cursor:pointer;overflow:hidden;min-height:190px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);animation:pop .55s cubic-bezier(.2,.9,.3,1.3) backwards;transition:transform .18s}
+.pcard:hover{transform:translateY(-3px)}.pcard:active{transform:scale(.97)}
+.pcard::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 100% 0,var(--c) 0,transparent 60%);opacity:.28}
+.pcard:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+.pname{position:relative;font-size:24px;font-weight:900;line-height:1.1}
+.pscores{position:relative;display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.chip{font-size:13px;padding:4px 10px;border-radius:12px;background:var(--card2);color:var(--mute);white-space:nowrap}
+.chip b{color:var(--ink)}.chip.pass b{color:var(--ok)}
+.me{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;color:var(--mute);font-size:14px;flex-wrap:wrap}
+
+/* scelta materia */
+.subs{display:grid;gap:14px}
+.scard{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;text-align:left;border:0;border-radius:26px;padding:20px;background:var(--card);cursor:pointer;overflow:hidden;box-shadow:var(--shadow);animation:pop .55s cubic-bezier(.2,.9,.3,1.3) backwards;transition:transform .18s}
+.scard:hover{transform:translateY(-3px)}.scard:active{transform:scale(.98)}
+.scard:disabled{cursor:default;opacity:.62;transform:none}
+.scard:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+.scard::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.08) 50%,transparent 70%);transform:translateX(-100%);animation:shine 3.5s ease-in-out infinite}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+.sico{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:32px;background:var(--card2);animation:bob 3s ease-in-out infinite}
+.scard:nth-child(2) .sico{animation-delay:-1s}.scard:nth-child(3) .sico{animation-delay:-2s}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-4deg)}}
+.sname{font-size:22px;font-weight:900;line-height:1.15;display:block}
+.sstate{font-size:14px;color:var(--mute);display:block;margin-top:2px}
+.sbar{height:6px;border-radius:3px;background:var(--card2);margin-top:10px;overflow:hidden}
+.sbar i{display:block;height:100%;background:var(--c);border-radius:3px;transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) backwards .3s}
+@keyframes grow{from{transform:scaleX(0)}}
+.sgrade{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;text-align:right;line-height:1}
+.sgrade small{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-top:4px}
+.sgrade.pass{color:var(--ok)}.sgrade.fail{color:var(--ko)}
+.arrow{font-size:22px;color:var(--mute)}
+.total{margin-top:18px;border-radius:22px;padding:18px 20px;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:12px;animation:pop .55s .3s backwards;box-shadow:var(--shadow)}
+.total b{font-size:30px;font-weight:900}
+.total span{color:var(--mute);font-size:14px}
+.demo{margin-top:14px;text-align:center}
+
+/* simulazione */
+.qtop{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 0 10px}
+.qtop .ttl{flex:1;font-weight:900;font-size:18px;line-height:1.15}
+.qtop .ttl small{display:block;font-weight:600;color:var(--mute);font-size:13px}
+.navbtn{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;font-size:14px;white-space:nowrap}
+.track{height:6px;border-radius:3px;background:var(--card2);overflow:hidden;margin-bottom:16px}
+.track i{display:block;height:100%;background:var(--c);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.stage{position:relative;min-height:56vh;touch-action:pan-y}
+.qcard{background:var(--card);border-radius:26px;padding:22px;box-shadow:var(--shadow)}
+.qcard.in-r{animation:inR .35s cubic-bezier(.2,.8,.2,1)}.qcard.in-l{animation:inL .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes inR{from{opacity:0;transform:translateX(40px)}}@keyframes inL{from{opacity:0;transform:translateX(-40px)}}
+.qno{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;color:var(--mute);font-weight:700}
+.qno b{font-size:28px;color:var(--c);font-weight:900;margin-right:4px}
+.qt{margin:0 0 16px;font-weight:600;font-size:18px;white-space:pre-wrap}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.opt{position:relative;display:flex;gap:12px;align-items:flex-start;min-height:52px;padding:13px 14px;border:1.5px solid var(--line);border-radius:16px;cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
+.opt:active{transform:scale(.985)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.bub{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--mute);position:relative;margin-top:1px}
+.bub::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--c);transform:scale(0);transition:transform .25s cubic-bezier(.2,.9,.3,1.6)}
+.opt:has(input:checked){border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,transparent)}
+.opt:has(input:checked) .bub{border-color:var(--c)}
+.opt:has(input:checked) .bub::after{transform:scale(1)}
+.opt:has(input:focus-visible){outline:3px solid var(--c);outline-offset:2px}
+.comp input{width:100%;font:17px Figtree,sans-serif;min-height:54px;padding:10px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink)}
+.comp input:focus{outline:3px solid var(--c);outline-offset:1px}
+.clear{margin-top:12px;font-weight:600;font-size:14px;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:40px;padding:0}
+.pager{display:flex;gap:10px;justify-content:space-between;margin-top:18px}
+.pager .go,.pager .ghost{flex:1}
+/* griglia domande */
+.sheet{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;background:rgba(0,0,0,.45)}
+.sheet.on{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet .box{width:100%;max-width:780px;margin:0 auto;background:var(--bg);border-radius:26px 26px 0 0;padding:20px max(4vw,16px) calc(20px + env(safe-area-inset-bottom));animation:up .3s cubic-bezier(.2,.8,.2,1);max-height:85vh;overflow:auto}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet h3{margin:0 0 4px;font-size:22px;font-weight:900}
+.sheet p{margin:0 0 16px;color:var(--mute);font-size:15px}
+.dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}
+.dot{height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:800;cursor:pointer}
+.dot.done{background:var(--c);border-color:var(--c);color:#fff}
+.dot.cur{outline:3px solid var(--c);outline-offset:2px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:14px 0 18px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--line);background:var(--card)}
+.legend i.f{background:var(--c);border-color:var(--c)}
+.sheet .row{display:flex;gap:10px}.sheet .row>*{flex:1}
+
+/* risultato */
+.res-hero{text-align:center;padding:10px 0 6px}
+.ring{position:relative;width:min(240px,62vw);aspect-ratio:1;margin:0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:14}
+.ring .bgc{stroke:var(--card2)}
+.ring .fg{stroke:var(--c);stroke-linecap:round;transition:stroke-dashoffset 1.3s cubic-bezier(.2,.8,.2,1)}
+.ring .val{position:absolute;inset:0;display:grid;place-items:center;align-content:center}
+.ring b{font-size:clamp(46px,14vw,64px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.ring span{color:var(--mute);font-size:14px;font-weight:600}
+.verdict{font-size:clamp(24px,6vw,32px);font-weight:900;margin:16px 0 4px;animation:pop .5s 1.1s backwards}
+.verdict.pass{color:var(--ok)}.verdict.fail{color:var(--ko)}
+.formula{color:var(--mute);font-size:15px;margin:0 0 6px}
+.stats{display:grid;gap:10px;margin:18px 0}
+.stat{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;align-items:center;gap:12px;font-size:15px}
+.stat .bar{height:12px;border-radius:6px;background:var(--card2);overflow:hidden}
+.stat .bar i{display:block;height:100%;border-radius:6px;transform-origin:left;animation:grow 1s cubic-bezier(.2,.8,.2,1) backwards .5s}
+.stat b{text-align:right;font-variant-numeric:tabular-nums}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 6px}
+.fchip{min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;font-size:14px}
+.fchip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rv{background:var(--card);border-radius:20px;padding:16px 18px;margin:10px 0;border-left:5px solid var(--line);animation:rise .35s backwards}
+.rv.ok{border-left-color:var(--ok)}.rv.ko{border-left-color:var(--ko)}
+.rv .h{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:800;color:var(--mute)}
+.rv .h .ok{color:var(--ok)}.rv .h .ko{color:var(--ko)}
+.rv p{margin:6px 0;font-weight:600}
+.rv .ans{font-size:15px;color:var(--mute)}
+.rv .ans b{color:var(--ink)}
+.flip{font-weight:700;font-size:13px;margin-top:6px;border:1.5px solid var(--line);background:none;border-radius:10px;padding:6px 10px;cursor:pointer;min-height:36px}
+.actions{display:flex;gap:10px;margin:22px 0 10px;flex-wrap:wrap}
+.actions>*{flex:1}
+.sync{font-size:12px;color:var(--mute);text-align:center;margin-top:10px;min-height:1em}
+.empty{padding:40px 10px;text-align:center;color:var(--mute)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:40;width:100%;height:100%}
+@media(max-width:420px){.grid2{gap:10px}.pcard{padding:16px;min-height:170px}.pname{font-size:20px}.scard{padding:16px;gap:12px}.sico{width:52px;height:52px;font-size:26px;border-radius:16px}.sname{font-size:19px}.sgrade{font-size:24px}.stat{grid-template-columns:6.5em minmax(0,1fr) 3em}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+
+
+<section class="screen wrap" id="s-who">
+ <div class="top"><h1>Chi sei?</h1><p class="lead">Scegli il tuo profilo. Le risposte si salvano online e le ritrovi da qualsiasi telefono.</p></div>
+ <div class="grid2" id="who"></div>
+ <div class="me"><span id="meName"></span></div><div class="err" id="lerr"></div>
+</section>
+
+<section class="screen wrap" id="s-subj">
+ <div class="head"><button class="back" data-go="who" aria-label="Cambia profilo">←</button><span class="av sm" id="sav"></span><div><h2 id="sname"></h2><small>Scegli la materia</small></div></div>
+ <div class="subs" id="subs"></div>
+ <div id="total"></div>
+ <div class="demo"><button class="link" id="demo">Prova la pagina con 3 domande di esempio</button></div>
+</section>
+
+<section class="screen wrap" id="s-quiz">
+ <div class="qtop"><button class="back" id="qback" aria-label="Torna alle materie">←</button><div class="ttl" id="qttl"></div><button class="navbtn" id="openGrid">Domande</button></div>
+ <div class="track"><i id="track"></i></div>
+ <div class="stage" id="stage"></div>
+ <div class="sync" id="sync"></div>
+</section>
+
+<section class="screen wrap" id="s-res">
+ <div class="head"><button class="back" data-go="subj" aria-label="Torna alle materie">←</button><div><h2 id="rttl"></h2><small id="rsub"></small></div></div>
+ <div id="res"></div>
+</section>
+
+<div class="sheet" id="grid"><div class="box" role="dialog" aria-modal="true" aria-labelledby="gh">
+ <h3 id="gh">Riepilogo</h3><p id="gp"></p>
+ <div class="dots" id="dots"></div>
+ <div class="legend"><span><i class="f"></i>Risposta data</span><span><i></i>Vuota</span></div>
+ <div class="row"><button class="ghost" id="closeGrid">Continua</button><button class="go" id="submit">Consegna</button></div>
+</div></div>
+
+<script src="config.js"></script>
+<script src="domande.js"></script>
+<script type="module">
+const firebaseConfig=window.FIREBASE_CONFIG||{apiKey:"INCOLLA_QUI"};
+const APP=window.APPELLO||{id:"appello",name:""};
+
+const PROFILES=[
+ {id:"giulia",name:"Giulia",c:"#ff3d7f",heart:true},
+ {id:"dea",name:"Dea",c:"#00a89a"},
+ {id:"stefano",name:"Stefano",c:"#0a5cff"},
+ {id:"nicole",name:"Nicole",c:"#ff8a00"}
+];
+const ALL=window.SUBJECTS||[];
+const EXAMS=ALL.filter(s=>s.id!=="prova");
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[\s.,;:'"()]+/g," ").trim();
+const fmt=n=>(Math.round(n*10)/10).toFixed(1).replace(".",",").replace(",0","");
+const LOCAL=firebaseConfig.apiKey==="INCOLLA_QUI";
+
+/* ---------- archivio: Firebase, oppure il telefono se la config manca ---------- */
+let docs={};           // "giulia_chimica" -> {a,checked,flip,pos}
+let store;
+const pack=d=>({a:d.a||{},checked:!!d.checked,flip:d.flip||{},pos:d.pos||0});
+if(LOCAL){
+ const K="sf-local-v1";
+ try{docs=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+ store={start(){onUser()},save(){try{localStorage.setItem(K,JSON.stringify(docs))}catch(e){}}};
+}else{
+ const B="https://www.gstatic.com/firebasejs/10.12.2/";
+ const [{initializeApp},{getAuth,signInAnonymously,onAuthStateChanged},{getFirestore,collection,doc,setDoc,onSnapshot,query,where,serverTimestamp}]=
+  await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
+ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+ let started=false;const busy={},dirty={};
+ store={
+  start(){
+   onAuthStateChanged(auth,u=>{
+    if(!u||started)return;started=true;
+    onSnapshot(query(collection(db,"risposte"),where("appello","==",APP.id)),snap=>{
+     snap.docChanges().forEach(ch=>{
+      if(busy[ch.doc.id]||dirty[ch.doc.id])return;
+      if(ch.type==="removed")delete docs[ch.doc.id];else docs[ch.doc.id]=pack(ch.doc.data());
+     });
+     remote();
+    },e=>{$("#lerr").textContent="Non riesco a leggere le risposte ("+e.code+")."});
+   });
+   signInAnonymously(auth).catch(e=>{$("#lerr").textContent="Connessione al database non riuscita ("+e.code+")."});
+   onUser();
+  },
+  async save(k){
+   if(busy[k]){dirty[k]=true;return}
+   busy[k]=true;setSync("Salvataggio…");
+   try{do{dirty[k]=false;await setDoc(doc(db,"risposte",k),{...pack(docs[k]),...(docs[k].meta||{}),at:serverTimestamp()})}while(dirty[k]);setSync("Salvato ✓")}
+   catch(e){setSync("Non salvato ("+e.code+")")}
+   busy[k]=false;
+  }
+ };
+}
+
+/* ---------- stato ---------- */
+let prof=null,cur=null,screen="",typing=false,saveT={},filter="all";
+const key=(p,s)=>APP.id+"_"+p+"_"+s;
+const S=()=>ALL.find(s=>s.id===cur);
+const D=(p=prof.id,s=cur)=>(docs[key(p,s)]=docs[key(p,s)]||{a:{},checked:false,flip:{},pos:0});
+const answered=d=>Object.values(d.a).filter(v=>v!==""&&v!==undefined&&v!==null).length;
+function save(){const k=key(prof.id,cur),s=S(),d=docs[k],g=grade(s,d);
+ d.meta={appello:APP.id,appelloName:APP.name||APP.id,profile:prof.id,profileName:prof.name,subject:s.id,subjectName:s.name,n:s.qs.length,answered:answered(d),ok:g.ok,ko:g.ko,nil:g.nil,pts:g.pts};clearTimeout(saveT[k]);saveT[k]=setTimeout(()=>store.save(k),LOCAL?0:600)}
+function setSync(t){$("#sync").textContent=t}
+
+function show(id){
+ screen=id;
+ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+ scrollTo(0,0);
+}
+function onUser(){
+ $("#meName").textContent=LOCAL?"Modalità prova: Firebase non configurato, le risposte restano su questo telefono.":(APP.name||"");
+ const h=location.hash.slice(1);
+ if(PROFILES.some(p=>p.id===h))pickProfile(h);else goWho();
+}
+function remote(){
+ if(screen==="s-who")renderWho();
+ else if(screen==="s-subj")renderSubj();
+ else if(screen==="s-res")renderRes(false);
+ else if(screen==="s-quiz"&&!typing)renderQ(0);
+}
+
+/* ---------- regolamento: +1 giusta, 0 non data, −0,1 sbagliata; ≥18 superata; 31 = 30 e lode ---------- */
+function result(q,d,i){
+ const a=d.a[i];if(a===undefined||a===""||a===null)return 0;
+ let r=q.type==="mc"?(a===q.answer?1:-1):(q.accept.some(x=>norm(x)===norm(a))?1:-1);
+ if(q.type==="comp"&&d.flip[i])r=-r;return r;
+}
+function grade(s,d){let ok=0,ko=0,nil=0;s.qs.forEach((q,i)=>{const r=result(q,d,i);r===1?ok++:r===-1?ko++:nil++});return{ok,ko,nil,pts:Math.round((ok-.1*ko)*10)/10}}
+const label=(pts,n)=>n===31&&pts>=31?"30 e lode":fmt(pts);
+
+/* ---------- profili ---------- */
+function goWho(){prof=null;history.replaceState(null,"",location.pathname);document.documentElement.style.setProperty("--c","#0a5cff");renderWho();show("s-who")}
+function renderWho(){
+ $("#who").innerHTML=PROFILES.map((p,i)=>{
+  const chips=EXAMS.filter(s=>s.qs.length).map(s=>{
+   const d=docs[key(p.id,s.id)];if(!d)return "";
+   if(d.checked){const g=grade(s,d);return `<span class="chip ${g.pts>=18?"pass":""}">${s.icon} <b>${label(g.pts,s.qs.length)}</b></span>`}
+   const n=answered(d);return n?`<span class="chip">${s.icon} ${n}/${s.qs.length}</span>`:"";
+  }).join("");
+  return `<button class="pcard" style="--c:${p.c};animation-delay:${i*70}ms" data-p="${p.id}"><span class="av">${p.heart?"❤️":esc(p.name[0])}</span><span class="pname">${esc(p.name)}${p.heart?' <span class="heart">❤️</span>':""}</span><span class="pscores">${chips||'<span class="chip">Ancora niente</span>'}</span></button>`;
+ }).join("");
+}
+function pickProfile(id){
+ prof=PROFILES.find(p=>p.id===id);
+ document.documentElement.style.setProperty("--c",prof.c);
+ history.replaceState(null,"","#"+id);
+ $("#sav").textContent=prof.heart?"❤️":prof.name[0];
+ $("#sname").innerHTML=esc(prof.name)+(prof.heart?' <span class="heart">❤️</span>':"");
+ renderSubj();show("s-subj");
+}
+
+/* ---------- scelta materia ---------- */
+function renderSubj(){
+ $("#subs").innerHTML=EXAMS.map((s,i)=>{
+  const n=s.qs.length,d=docs[key(prof.id,s.id)];
+  let state,right='<span class="arrow">→</span>',bar=0;
+  if(!n)state="Domande in arrivo dopo la fine delle prove";
+  else if(d&&d.checked){const g=grade(s,d);state=`Consegnata · ${g.ok} giuste, ${g.ko} sbagliate`;right=`<span class="sgrade ${g.pts>=18?"pass":"fail"}">${label(g.pts,n)}<small>${g.pts>=18?"superata":"non superata"}</small></span>`;bar=100}
+  else if(d&&answered(d)){bar=answered(d)/n*100;state=`In corso · ${answered(d)} di ${n} risposte`}
+  else state=`${n} domande · da fare`;
+  return `<button class="scard" data-s="${s.id}" style="animation-delay:${i*90}ms" ${n?"":"disabled"}><span class="sico">${s.icon}</span><span><span class="sname">${esc(s.name)}</span><span class="sstate">${esc(state)}</span>${n?`<span class="sbar"><i style="width:${bar}%"></i></span>`:""}</span>${n?right:""}</button>`;
+ }).join("");
+ const done=EXAMS.filter(s=>s.qs.length&&docs[key(prof.id,s.id)]?.checked);
+ if(done.length===EXAMS.length&&EXAMS.length){
+  const gs=done.map(s=>grade(s,docs[key(prof.id,s.id)]).pts),tot=gs.reduce((a,b)=>a+b,0),all=gs.every(p=>p>=18);
+  $("#total").innerHTML=`<div class="total"><div><span>Totale delle tre prove</span><br><b>${fmt(tot)}</b> <span>/ 93</span></div><div style="text-align:right;font-weight:800;color:${all?"var(--ok)":"var(--ko)"}">${all?"Tutte superate":"Serve ≥18 in ognuna"}</div></div>`;
+ }else $("#total").innerHTML="";
+}
+function openSubj(id){
+ cur=id;const d=D();
+ if(d.checked){renderRes(false);show("s-res");return}
+ renderQ(0);show("s-quiz");
+}
+
+/* ---------- simulazione ---------- */
+function renderQ(dir){
+ const s=S(),d=D(),n=s.qs.length,i=Math.min(d.pos||0,n-1),q=s.qs[i],a=d.a[i];
+ $("#qttl").innerHTML=`${s.icon} ${esc(s.name)}<small>${answered(d)} di ${n} risposte date</small>`;
+ $("#track").style.width=((i+1)/n*100)+"%";
+ const body=q.type==="mc"
+  ?`<ul class="opts">${q.options.map((o,j)=>`<li><label class="opt"><input type="radio" name="q" value="${j}" ${a===j?"checked":""}><span class="bub"></span><span>${esc(o)}</span></label></li>`).join("")}</ul>`
+  :`<div class="comp"><input type="text" id="comp" value="${esc(a??"")}" placeholder="Scrivi la tua risposta" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Risposta"></div>`;
+ const has=a!==undefined&&a!==""&&a!==null;
+ $("#stage").innerHTML=`<div class="qcard ${dir>0?"in-r":dir<0?"in-l":""}">
+  <div class="qno"><span><b>${i+1}</b>/ ${n}</span><span>${q.type==="mc"?"Risposta multipla":"Completamento"}</span></div>
+  <p class="qt">${esc(q.text)}</p>${body}
+  ${has?`<button class="clear" id="clear">Lascia vuota (non avevo risposto)</button>`:""}
+ </div>
+ <div class="pager"><button class="ghost" id="prev" ${i===0?"disabled":""}>← Indietro</button>${i<n-1?`<button class="go" id="next">Avanti →</button>`:`<button class="go" id="end">Consegna</button>`}</div>
+ ${i===0&&!answered(d)?`<div class="note">Come in aula: nessuna correzione finché non consegni. L'ordine di domande e opzioni può essere diverso dal tuo fascicolo, quindi scegli in base al testo. Le domande lasciate vuote valgono 0.</div>`:""}`;
+}
+function go(delta){
+ const s=S(),d=D(),n=s.qs.length,i=(d.pos||0)+delta;
+ if(i<0||i>=n)return;d.pos=i;save();renderQ(delta);scrollTo({top:0,behavior:"smooth"});
+}
+function jump(i){const d=D(),dir=i>(d.pos||0)?1:-1;d.pos=i;save();closeGrid();renderQ(dir)}
+function openGrid(){
+ const s=S(),d=D(),n=s.qs.length,k=answered(d);
+ $("#gp").textContent=`${k} risposte date, ${n-k} vuote. Tocca un numero per tornare a quella domanda.`;
+ $("#dots").innerHTML=s.qs.map((q,i)=>{const v=d.a[i],f=v!==undefined&&v!==""&&v!==null;return `<button class="dot ${f?"done":""} ${i===(d.pos||0)?"cur":""}" data-j="${i}">${i+1}</button>`}).join("");
+ $("#grid").classList.add("on");
+}
+function closeGrid(){$("#grid").classList.remove("on")}
+function submit(){D().checked=true;save();closeGrid();renderRes(true);show("s-res")}
+
+/* ---------- risultato ---------- */
+function renderRes(anim){
+ const s=S(),d=D(),n=s.qs.length,g=grade(s,d),mark=Math.round(18/31*n*10)/10,pass=g.pts>=mark;
+ $("#rttl").textContent=`${s.icon} ${s.name}`;
+ $("#rsub").textContent=prof.name;
+ const C=2*Math.PI*90,frac=Math.min(1,Math.max(0,g.pts)/(n===31?30:n));
+ const rows=s.qs.map((q,i)=>({q,i,r:result(q,d,i)})).filter(x=>filter==="all"||(filter==="ko"&&x.r===-1)||(filter==="nil"&&x.r===0)||(filter==="ok"&&x.r===1));
+ $("#res").innerHTML=`
+ <div class="res-hero">
+  <div class="ring"><svg viewBox="0 0 200 200"><circle class="bgc" cx="100" cy="100" r="90"/><circle class="fg" id="arc" cx="100" cy="100" r="90" stroke-dasharray="${C}" stroke-dashoffset="${anim?C:C*(1-frac)}" style="stroke:${pass?"var(--ok)":"var(--ko)"}"/></svg>
+   <div class="val"><b id="vnum">${anim?"0":label(g.pts,n)}</b><span>su ${n===31?30:n}</span></div></div>
+  <div class="verdict ${pass?"pass":"fail"}">${pass?(g.pts>=31?"30 e lode! 🎉":"Prova superata 🎉"):"Sotto il "+fmt(mark)}</div>
+  <p class="formula">${g.ok} × 1 − ${g.ko} × 0,1 = <b>${fmt(g.pts)}</b> · servono almeno ${fmt(mark)}</p>
+ </div>
+ <div class="stats">
+  ${[["Giuste",g.ok,"var(--ok)"],["Sbagliate",g.ko,"var(--ko)"],["Non date",g.nil,"var(--mute)"]].map(([l,v,c])=>`<div class="stat"><span>${l}</span><span class="bar"><i style="width:${v/n*100}%;background:${c}"></i></span><b>${v}</b></div>`).join("")}
+ </div>
+ <div class="note">Stima calcolata come da regolamento: +1 per ogni risposta esatta, 0 se non data, −0,1 se errata. Il voto ufficiale arriva dal MUR. Le risposte a completamento scritte in modo diverso dalla soluzione si possono correggere qui sotto a mano.</div>
+ <div class="filters">${[["all","Tutte"],["ko","Sbagliate"],["nil","Non date"],["ok","Giuste"]].map(([k,l])=>`<button class="fchip" data-f="${k}" aria-pressed="${filter===k}">${l}</button>`).join("")}</div>
+ ${rows.length?rows.map(({q,i,r},k)=>{
+  const a=d.a[i],sol=q.type==="mc"?q.options[q.answer]:q.accept[0];
+  const mine=a===undefined||a===""||a===null?"nessuna":q.type==="mc"?q.options[a]:a;
+  const tag=r===1?'<span class="ok">Giusta +1</span>':r===-1?'<span class="ko">Sbagliata −0,1</span>':"<span>Non data 0</span>";
+  return `<div class="rv ${r===1?"ok":r===-1?"ko":""}" style="animation-delay:${Math.min(k,10)*40}ms"><div class="h"><span>Domanda ${i+1}</span>${tag}</div><p>${esc(q.text)}</p>
+   <div class="ans">Tua: <b>${esc(mine)}</b>${r!==1?` · Esatta: <b>${esc(sol)}</b>`:""}</div>
+   ${q.type==="comp"&&r!==0?`<button class="flip" data-flip="${i}">${r===1?"Segna come sbagliata":"Era giusta, scritta diversa"}</button>`:""}</div>`;
+ }).join(""):'<div class="empty">Nessuna domanda in questo gruppo.</div>'}
+ <div class="actions"><button class="ghost" id="redo">Rifai la prova</button><button class="go" data-go="subj">Altre materie</button></div>
+ <div class="sync" id="sync2"></div>`;
+ if(anim){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{$("#arc").style.strokeDashoffset=C*(1-frac)}));
+  const t0=performance.now(),el=$("#vnum");
+  const step=t=>{const k=Math.min(1,(t-t0)/1300),e=1-Math.pow(1-k,3);el.textContent=k<1?fmt(g.pts*e):label(g.pts,n);if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+  if(pass)setTimeout(confetti,900);
+ }
+}
+
+/* ---------- eventi ---------- */
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.p)pickProfile(t.dataset.p);
+ else if(t.dataset.go==="who")goWho();
+ else if(t.dataset.go==="subj"){renderSubj();show("s-subj")}
+ else if(t.dataset.s)openSubj(t.dataset.s);
+ else if(t.id==="demo")openSubj("prova");
+ else if(t.id==="qback"){renderSubj();show("s-subj")}
+ else if(t.id==="next")go(1);
+ else if(t.id==="prev")go(-1);
+ else if(t.id==="end"||t.id==="openGrid")openGrid();
+ else if(t.id==="closeGrid")closeGrid();
+ else if(t.dataset.j!==undefined)jump(+t.dataset.j);
+ else if(t.id==="submit")submit();
+ else if(t.id==="clear"){delete D().a[D().pos||0];save();renderQ(0)}
+ else if(t.dataset.f){filter=t.dataset.f;renderRes(false)}
+ else if(t.dataset.flip!==undefined){const i=+t.dataset.flip,d=D();d.flip[i]=!d.flip[i];save();renderRes(false)}
+ else if(t.id==="redo"){
+  if(t.dataset.sure){docs[key(prof.id,cur)]={a:{},checked:false,flip:{},pos:0};save();filter="all";renderQ(0);show("s-quiz")}
+  else{t.dataset.sure=1;t.textContent="Sicuro? Cancella le risposte";setTimeout(()=>{if(t.isConnected){t.textContent="Rifai la prova";delete t.dataset.sure}},3000)}
+ }
+});
+$("#grid").addEventListener("click",e=>{if(e.target.id==="grid")closeGrid()});
+document.addEventListener("change",e=>{
+ const t=e.target;if(t.name!=="q")return;
+ const d=D(),i=d.pos||0,had=d.a[i]!==undefined;d.a[i]=+t.value;save();
+ $("#qttl small").textContent=`${answered(d)} di ${S().qs.length} risposte date`;
+ if(!had)renderQ(0);
+});
+document.addEventListener("input",e=>{
+ if(e.target.id!=="comp")return;typing=true;
+ const d=D(),i=d.pos||0,v=e.target.value;if(v.trim())d.a[i]=v;else delete d.a[i];delete d.flip[i];save();
+ $("#qttl small").textContent=`${answered(d)} di ${S().qs.length} risposte date`;
+});
+document.addEventListener("focusout",e=>{if(e.target.id==="comp")typing=false});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")closeGrid();
+ if(screen!=="s-quiz"||$("#grid").classList.contains("on")||e.target.tagName==="INPUT"&&e.target.type==="text")return;
+ if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1);
+});
+let sx=null,sy=null;
+$("#stage").addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$("#stage").addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)});
+
+/* ---------- coriandoli ---------- */
+function confetti(){
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const cv=$("#fx"),x=cv.getContext("2d"),r=devicePixelRatio||1,W=cv.width=innerWidth*r,H=cv.height=innerHeight*r;
+ const cols=[prof.c,"#ffd23f","#2bd07a","#ffffff","#0a5cff"];
+ const ps=Array.from({length:170},()=>({x:W/2,y:H*.32,vx:(Math.random()-.5)*W*.03,vy:-Math.random()*H*.025-H*.005,s:(4+Math.random()*6)*r,c:cols[Math.random()*cols.length|0],a:Math.random()*6,h:prof.heart&&Math.random()<.35}));
+ const t0=performance.now();
+ const tick=t=>{x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=H*.0007;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=.15;x.save();x.translate(p.x,p.y);x.rotate(p.a);
+   if(p.h){x.font=(p.s*3)+"px serif";x.fillText("❤️",0,0)}else{x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2)}x.restore()});
+  if(t-t0<3200)requestAnimationFrame(tick);else x.clearRect(0,0,W,H)};
+ requestAnimationFrame(tick);
+}
+
+store.start();
+</script>
+</body>
+</html>
