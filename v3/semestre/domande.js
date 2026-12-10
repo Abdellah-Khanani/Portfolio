@@ -819,7 +819,12 @@ window.SUBJECTS = [
   "type": "comp",
   "text": "Durante la condensazione del DNA, il ______ rappresenta il secondo livello di organizzazione della fibra di cromatina dello spessore di 30 nanometri.",
   "accept": [
-   "solenoide"
+   "solenoide",
+   "zig-zag",
+   "zig zag",
+   "zigzag",
+   "fibra a zig-zag",
+   "fibra a zig zag"
   ]
  },
  {
@@ -853,7 +858,11 @@ window.SUBJECTS = [
   "type": "comp",
   "text": "Nel mantenimento dell’asimmetria della membrana plasmatica nelle cellule animali vive, i trasportatori ATP-dipendenti che trasferiscono specifici fosfolipidi, come la fosfatidilserina, dal foglietto extracellulare a quello citosolico appartengono alla famiglia delle ______.",
   "accept": [
-   "flippasi"
+   "flippasi",
+   "ATPasi di tipo P4",
+   "ATPasi P4",
+   "P4-ATPasi",
+   "P4 ATPasi"
   ]
  },
  {
