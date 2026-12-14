@@ -8,47 +8,96 @@
 <meta property="og:title" content="Live · Abdellah Khanani">
 <meta property="og:description" content="Foto di concerti per Billboard Italia: Marracash, Ernia, Mace, Nayt.">
 <meta property="og:image" content="https://ak-design.it/assets/live/sel/nayt-148-2000.webp">
+<meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="assets/logo/ak-icon-48.png">
 <link rel="preload" href="assets/font/archivo-300_900.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Archivo;src:url(assets/font/archivo-300_900.woff2) format("woff2");font-weight:300 900;font-display:swap}
 *{box-sizing:border-box;margin:0}
-body{background:#0a0a0a;color:#f2f0ec;font-family:Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html{background:#0a0a0a}
+body{background:#0a0a0a;color:#f2f0ec;font-family:Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
-.top{display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,4vw,48px);font-size:14px;color:#9a978f}
-.top a{text-decoration:none}.top a:hover{color:#fff}
-.hero{padding:clamp(40px,9vw,110px) clamp(16px,4vw,48px) 28px}
-.hero h1{font-size:clamp(56px,13vw,180px);font-weight:800;letter-spacing:-.04em;line-height:.85}
-.hero p{margin-top:22px;max-width:620px;font-size:clamp(16px,1.6vw,19px);line-height:1.5;color:#c9c6bf}
-.hero .bb{display:inline-flex;align-items:center;gap:10px;margin-top:22px;font-size:13px;color:#9a978f}
-.hero .bb img{height:22px;width:auto}
-.chips{position:sticky;top:0;z-index:5;display:flex;gap:8px;flex-wrap:wrap;padding:14px clamp(16px,4vw,48px);background:rgba(10,10,10,.92);backdrop-filter:blur(8px)}
-.chips button{font:inherit;font-size:14px;color:#c9c6bf;background:none;border:1px solid #333;border-radius:99px;padding:7px 14px;cursor:pointer}
-.chips button i{font-style:normal;color:#6f6c66;margin-left:6px}
+::selection{background:#f2f0ec;color:#0a0a0a}
+
+.top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,4vw,48px);font-size:14px;color:#f2f0ec;mix-blend-mode:difference}
+.top a{text-decoration:none}
+
+/* poster hero: rows of giant names that run sideways, photos set into the type */
+.poster{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:84px 0 40px;overflow:hidden}
+.row{white-space:nowrap;font-size:clamp(64px,13vw,210px);font-weight:850;letter-spacing:-.045em;line-height:.98;text-transform:uppercase;will-change:transform}
+.row span{display:inline-flex;align-items:center}
+.row.o{color:transparent;-webkit-text-stroke:1.5px #f2f0ec}
+.row .pic{display:inline-block;height:.86em;margin:0 .2em;border-radius:.08em;overflow:hidden;background:#1a1a1a;vertical-align:middle;transform:rotate(var(--r,0deg))}
+.row .pic img{height:100%;width:auto;display:block;object-fit:cover}
+.row .sep{font-size:.32em;margin:0 .6em;letter-spacing:.05em;-webkit-text-stroke:0;color:#f2f0ec;font-weight:500}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:end;padding:36px clamp(16px,4vw,48px) 0}
+.intro p{max-width:560px;font-size:clamp(16px,1.5vw,19px);line-height:1.5;color:#c9c6bf}
+.intro .bb{display:flex;align-items:center;gap:10px;font-size:13px;color:#9a978f;white-space:nowrap}
+.intro .bb img{height:22px;width:auto}
+.cue{display:block;margin:28px auto 0;width:1px;height:48px;background:linear-gradient(#f2f0ec,transparent);animation:cue 2.2s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* filters */
+.chips{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:58px clamp(16px,4vw,48px) 14px;background:#0a0a0a;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;font:inherit;font-size:15px;color:#c9c6bf;background:none;border:1px solid #3a3a3a;border-radius:99px;padding:8px 16px;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.chips button:hover{border-color:#f2f0ec;color:#f2f0ec}
+.chips button i{font-style:normal;color:#6f6c66;margin-left:7px;font-size:13px}
 .chips button[aria-pressed=true]{background:#f2f0ec;color:#0a0a0a;border-color:#f2f0ec}
-.chips button[aria-pressed=true] i{color:#6f6c66}
-#grid{columns:4 280px;column-gap:8px;padding:8px clamp(8px,2vw,24px) 40px}
-.ph{display:block;width:100%;margin:0 0 8px;padding:0;border:0;background:#161616;cursor:zoom-in;aspect-ratio:var(--ar);break-inside:avoid;overflow:hidden}
-.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s,opacity .3s}
-.ph:hover img{transform:scale(1.03)}
-.foot{border-top:1px solid #222;margin:0 clamp(16px,4vw,48px);padding:40px 0 60px;display:flex;flex-wrap:wrap;gap:24px 48px;justify-content:space-between;align-items:end}
-.foot h2{font-size:clamp(28px,4vw,48px);font-weight:700;letter-spacing:-.02em;line-height:1}
-.foot ul{list-style:none;padding:0;font-size:16px;line-height:1.9;color:#c9c6bf}
-#lb{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.96);display:flex;align-items:center;justify-content:center}
-#lb[hidden]{display:none}
-#lb img{max-width:94vw;max-height:86vh;object-fit:contain}
-.lb__cap{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:14px;color:#9a978f}
-#lb button{position:absolute;background:none;border:0;color:#fff;font-size:32px;cursor:pointer;padding:16px;font-family:inherit}
+
+/* name of the current filter, set big above the grid */
+.now{padding:8px clamp(16px,4vw,48px) 18px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;overflow:hidden}
+.now h2{font-size:clamp(44px,8vw,120px);font-weight:850;letter-spacing:-.045em;line-height:.9;text-transform:uppercase}
+.now p{font-size:15px;color:#9a978f}
+.now h2,.now p{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.now p{animation-delay:.08s}
+@keyframes rise{from{transform:translateY(60%);opacity:0}}
+
+#grid{columns:4 280px;column-gap:8px;padding:0 clamp(8px,2vw,24px) 40px}
+.ph{display:block;width:100%;margin:0 0 8px;padding:0;border:0;background:#161616;cursor:zoom-in;aspect-ratio:var(--ar);break-inside:avoid;overflow:hidden;opacity:0;transform:translateY(40px) scale(.97);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.ph.in{opacity:1;transform:none}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.2,.8,.2,1),filter .4s}
+.ph:hover img{transform:scale(1.05)}
+#grid:hover .ph:not(:hover) img{filter:brightness(.55)}
+
+/* footer marquee */
+.end{padding:80px 0 0;overflow:hidden;border-top:1px solid #222}
+.end .row{font-size:clamp(56px,10vw,160px)}
+.end .row a{text-decoration:none}
+.end .row a:hover{color:transparent;-webkit-text-stroke:1.5px #f2f0ec}
+.contacts{display:flex;flex-wrap:wrap;gap:12px 36px;justify-content:space-between;padding:36px clamp(16px,4vw,48px) 48px;font-size:16px;color:#c9c6bf}
+.contacts a{text-decoration:none}.contacts a:hover{color:#fff}
+
+/* lightbox */
+#lb{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.96);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s}
+#lb.on{opacity:1;pointer-events:auto}
+#lb img{max-width:94vw;max-height:84vh;object-fit:contain;transform:scale(.96);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .25s}
+#lb.on img{transform:none}
+#lb img.swap{opacity:0}
+.lb__cap{position:absolute;bottom:20px;left:0;right:0;text-align:center;font-size:14px;color:#9a978f}
+.lb__cap b{color:#f2f0ec;font-weight:700;text-transform:uppercase;letter-spacing:.02em;margin-right:8px}
+#lb button{position:absolute;background:none;border:0;color:#fff;font-size:34px;cursor:pointer;padding:16px;font-family:inherit;opacity:.7;transition:opacity .2s}
+#lb button:hover{opacity:1}
 .lb__x{top:6px;right:10px}.lb__p{left:6px}.lb__n{right:6px}
+
+@media (max-width:700px){.intro{grid-template-columns:1fr}.chips{padding-top:56px}.poster .row{font-size:25vw;line-height:1.02}.poster{justify-content:flex-end;padding-bottom:28px}.end .row{font-size:18vw}}
+@media (prefers-reduced-motion:reduce){.ph{opacity:1;transform:none;transition:none}.cue,.now h2,.now p{animation:none}}
 </style>
 </head>
 <body>
 <nav class="top"><a href="/">Abdellah Khanani</a><a href="mailto:mail@ak-design.it">mail@ak-design.it</a></nav>
-<header class="hero">
-  <h1>Live</h1>
-  <p>Foto di concerti scattate come fotografo inviato da Billboard Italia, dal pit dei palazzetti. Marracash, Ernia, Mace e Nayt, tra il Forum di Assago e l'arena di Jesolo.</p>
-  <span class="bb"><img src="assets/logo/billboard.webp" alt="Billboard Italia"> Pubblicate sui canali ufficiali Billboard Italia</span>
+
+<header class="poster" aria-label="Live">
+  <h1 class="row" data-speed="0.5" data-mode="names"></h1>
+  <div class="row o" data-speed="-0.35" aria-hidden="true"><span>Live <b class="sep">●</b> Billboard Italia <b class="sep">●</b> Forum di Assago <b class="sep">●</b> Arena di Jesolo <b class="sep">●</b>&nbsp;</span></div>
+  <div class="row" data-speed="0.42" data-mode="names" data-shift="2" aria-hidden="true"></div>
+  <div class="intro">
+    <p>Foto di concerti scattate come fotografo inviato da Billboard Italia, dal pit dei palazzetti. Marracash, Ernia, Mace e Nayt, tra il Forum di Assago e l'arena di Jesolo.</p>
+    <span class="bb"><img src="assets/logo/billboard.webp" alt="Billboard Italia"> Pubblicate sui canali ufficiali Billboard Italia</span>
+  </div>
+  <span class="cue" aria-hidden="true"></span>
 </header>
+
 <div class="chips" role="toolbar" aria-label="Filtra per artista">
   <button data-f="all">Tutte<i></i></button>
   <button data-f="marracash">Marracash<i></i></button>
@@ -56,16 +105,20 @@ a{color:inherit}
   <button data-f="mace">Mace<i></i></button>
   <button data-f="nayt">Nayt<i></i></button>
 </div>
+<div class="now" id="now" aria-live="polite"></div>
 <main id="grid"></main>
-<footer class="foot">
-  <h2>Hai una data in arrivo?</h2>
-  <ul>
-    <li><a href="mailto:mail@ak-design.it">mail@ak-design.it</a></li>
-    <li><a href="tel:+393511194813">+39 351 119 4813</a></li>
-    <li><a href="https://www.instagram.com/abdellah_khanani/">Instagram @abdellah_khanani</a></li>
-  </ul>
+
+<footer class="end">
+  <div class="row" data-speed="0.45"><span><a href="mailto:mail@ak-design.it">Hai una data in arrivo?</a> <b class="sep">●</b>&nbsp;</span></div>
+  <div class="contacts">
+    <a href="mailto:mail@ak-design.it">mail@ak-design.it</a>
+    <a href="tel:+393511194813">+39 351 119 4813</a>
+    <a href="https://www.instagram.com/abdellah_khanani/">Instagram @abdellah_khanani</a>
+    <a href="/">ak-design.it</a>
+  </div>
 </footer>
-<div id="lb" hidden tabindex="-1" role="dialog" aria-label="Foto ingrandita">
+
+<div id="lb" tabindex="-1" role="dialog" aria-label="Foto ingrandita" aria-hidden="true">
   <img alt="">
   <button class="lb__x" aria-label="Chiudi">×</button>
   <button class="lb__p" aria-label="Foto precedente">‹</button>
