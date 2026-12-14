@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Revisione foto live</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#111;color:#eee;font:15px/1.5 system-ui,sans-serif;padding:0 16px 80px}
+.bar{position:sticky;top:0;z-index:5;background:#111;padding:14px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #2a2a2a}
+.bar b{font-size:17px}
+.bar span{color:#999}
+button{font:inherit;background:#222;color:#eee;border:1px solid #444;border-radius:8px;padding:6px 12px;cursor:pointer}
+h2{font-size:24px;margin:32px 0 4px}
+h2 small{font-size:14px;color:#999;font-weight:400;margin-left:8px}
+.hint{color:#999;margin:4px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.t{position:relative;padding:0;border:2px solid transparent;background:#1c1c1c;cursor:pointer;aspect-ratio:3/2;overflow:hidden;border-radius:4px}
+.t img{width:100%;height:100%;object-fit:contain;display:block}
+.t .n{position:absolute;left:6px;top:6px;font-size:12px;background:rgba(0,0,0,.7);padding:1px 6px;border-radius:4px}
+.t .s{position:absolute;right:6px;top:6px;font-size:11px;background:#f2f0ec;color:#111;padding:1px 6px;border-radius:4px}
+.t.off{border-color:#e24b4a}
+.t.off img{opacity:.25}
+.t.off::after{content:"DA TOGLIERE";position:absolute;inset:auto 0 8px;text-align:center;color:#ff6b6b;font-weight:700;font-size:13px}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.95);display:flex;align-items:center;justify-content:center;z-index:9}
+.zoom[hidden]{display:none}
+.zoom img{max-width:95vw;max-height:92vh}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Revisione foto live</b>
+  <span id="count"></span>
+  <button id="copy">Copia la lista da togliere</button>
+  <button id="reset">Azzera</button>
+</div>
+<p class="hint">Clic su una foto = la segni da togliere (clic di nuovo per tenerla). Tieni premuto Alt (⌥) mentre clicchi per vederla in grande. Le scelte restano salvate in questo browser.</p>
+<div id="root"></div>
+<div class="zoom" id="zoom" hidden><img alt=""></div>
+<script src="../js/live-photos.js"></script>
+<script>
+const KEY='live-review-off',NAMES={marracash:'Marracash · Forum 2025',ernia:'Ernia · Jesolo 2026',mace:'Mace · Forum 2026',nayt:'Nayt · Forum 2026'};
+const off=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'));
+const save=()=>{localStorage.setItem(KEY,JSON.stringify([...off]));count()};
+const total=Object.values(LIVE).flat().length;
+function count(){document.getElementById('count').textContent=`${off.size} da togliere · ${total-off.size} restano su ${total}`}
+const root=document.getElementById('root'),zoom=document.getElementById('zoom');
+for(const [a,list] of Object.entries(LIVE)){
+  const h=document.createElement('h2');h.innerHTML=`${NAMES[a]}<small>${list.length} foto</small>`;root.appendChild(h);
+  const g=document.createElement('div');g.className='grid';root.appendChild(g);
+  list.forEach((p,i)=>{const b=document.createElement('button');b.className='t'+(off.has(p.t)?' off':'');
+    b.innerHTML=`<img loading="lazy" src="../${p.t}"><span class="n">${a} ${i+1}</span>${p.s?'<span class="s">selezione</span>':''}`;
+    b.onclick=e=>{if(e.altKey){zoom.querySelector('img').src='../'+p.f;zoom.hidden=false;return}
+      off.has(p.t)?off.delete(p.t):off.add(p.t);b.classList.toggle('off');save()};
+    g.appendChild(b)});
+}
+zoom.onclick=()=>zoom.hidden=true;
+document.getElementById('copy').onclick=()=>{navigator.clipboard.writeText([...off].join('\n'));document.getElementById('copy').textContent='Copiata ✓'};
+document.getElementById('reset').onclick=()=>{if(confirm('Azzerare tutte le scelte?')){off.clear();save();document.querySelectorAll('.t.off').forEach(x=>x.classList.remove('off'))}};
+count();
+</script>
+</body>
+</html>

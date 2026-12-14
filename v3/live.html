@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live · Abdellah Khanani, fotografo concerti</title>
+<meta name="description" content="Foto live di Abdellah Khanani per Billboard Italia: Marracash, Ernia, Mace e Nayt.">
+<meta property="og:title" content="Live · Abdellah Khanani">
+<meta property="og:description" content="Foto di concerti per Billboard Italia: Marracash, Ernia, Mace, Nayt.">
+<meta property="og:image" content="https://ak-design.it/assets/live/sel/nayt-148-2000.webp">
+<link rel="icon" href="assets/logo/ak-icon-48.png">
+<link rel="preload" href="assets/font/archivo-300_900.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;src:url(assets/font/archivo-300_900.woff2) format("woff2");font-weight:300 900;font-display:swap}
+*{box-sizing:border-box;margin:0}
+body{background:#0a0a0a;color:#f2f0ec;font-family:Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,4vw,48px);font-size:14px;color:#9a978f}
+.top a{text-decoration:none}.top a:hover{color:#fff}
+.hero{padding:clamp(40px,9vw,110px) clamp(16px,4vw,48px) 28px}
+.hero h1{font-size:clamp(56px,13vw,180px);font-weight:800;letter-spacing:-.04em;line-height:.85}
+.hero p{margin-top:22px;max-width:620px;font-size:clamp(16px,1.6vw,19px);line-height:1.5;color:#c9c6bf}
+.hero .bb{display:inline-flex;align-items:center;gap:10px;margin-top:22px;font-size:13px;color:#9a978f}
+.hero .bb img{height:22px;width:auto}
+.chips{position:sticky;top:0;z-index:5;display:flex;gap:8px;flex-wrap:wrap;padding:14px clamp(16px,4vw,48px);background:rgba(10,10,10,.92);backdrop-filter:blur(8px)}
+.chips button{font:inherit;font-size:14px;color:#c9c6bf;background:none;border:1px solid #333;border-radius:99px;padding:7px 14px;cursor:pointer}
+.chips button i{font-style:normal;color:#6f6c66;margin-left:6px}
+.chips button[aria-pressed=true]{background:#f2f0ec;color:#0a0a0a;border-color:#f2f0ec}
+.chips button[aria-pressed=true] i{color:#6f6c66}
+#grid{columns:4 280px;column-gap:8px;padding:8px clamp(8px,2vw,24px) 40px}
+.ph{display:block;width:100%;margin:0 0 8px;padding:0;border:0;background:#161616;cursor:zoom-in;aspect-ratio:var(--ar);break-inside:avoid;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s,opacity .3s}
+.ph:hover img{transform:scale(1.03)}
+.foot{border-top:1px solid #222;margin:0 clamp(16px,4vw,48px);padding:40px 0 60px;display:flex;flex-wrap:wrap;gap:24px 48px;justify-content:space-between;align-items:end}
+.foot h2{font-size:clamp(28px,4vw,48px);font-weight:700;letter-spacing:-.02em;line-height:1}
+.foot ul{list-style:none;padding:0;font-size:16px;line-height:1.9;color:#c9c6bf}
+#lb{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.96);display:flex;align-items:center;justify-content:center}
+#lb[hidden]{display:none}
+#lb img{max-width:94vw;max-height:86vh;object-fit:contain}
+.lb__cap{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:14px;color:#9a978f}
+#lb button{position:absolute;background:none;border:0;color:#fff;font-size:32px;cursor:pointer;padding:16px;font-family:inherit}
+.lb__x{top:6px;right:10px}.lb__p{left:6px}.lb__n{right:6px}
+</style>
+</head>
+<body>
+<nav class="top"><a href="/">Abdellah Khanani</a><a href="mailto:mail@ak-design.it">mail@ak-design.it</a></nav>
+<header class="hero">
+  <h1>Live</h1>
+  <p>Foto di concerti scattate come fotografo inviato da Billboard Italia, dal pit dei palazzetti. Marracash, Ernia, Mace e Nayt, tra il Forum di Assago e l'arena di Jesolo.</p>
+  <span class="bb"><img src="assets/logo/billboard.webp" alt="Billboard Italia"> Pubblicate sui canali ufficiali Billboard Italia</span>
+</header>
+<div class="chips" role="toolbar" aria-label="Filtra per artista">
+  <button data-f="all">Tutte<i></i></button>
+  <button data-f="marracash">Marracash<i></i></button>
+  <button data-f="ernia">Ernia<i></i></button>
+  <button data-f="mace">Mace<i></i></button>
+  <button data-f="nayt">Nayt<i></i></button>
+</div>
+<main id="grid"></main>
+<footer class="foot">
+  <h2>Hai una data in arrivo?</h2>
+  <ul>
+    <li><a href="mailto:mail@ak-design.it">mail@ak-design.it</a></li>
+    <li><a href="tel:+393511194813">+39 351 119 4813</a></li>
+    <li><a href="https://www.instagram.com/abdellah_khanani/">Instagram @abdellah_khanani</a></li>
+  </ul>
+</footer>
+<div id="lb" hidden tabindex="-1" role="dialog" aria-label="Foto ingrandita">
+  <img alt="">
+  <button class="lb__x" aria-label="Chiudi">×</button>
+  <button class="lb__p" aria-label="Foto precedente">‹</button>
+  <button class="lb__n" aria-label="Foto successiva">›</button>
+  <div class="lb__cap"></div>
+</div>
+<script src="js/live-photos.js"></script>
+<script src="js/live.js"></script>
+</body>
+</html>
